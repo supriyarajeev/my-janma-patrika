@@ -709,3 +709,8 @@ form.card .btn[type="submit"].busy[disabled] { background: var(--indigo); border
 .delete-confirm p { margin: 0 0 .35rem; }
 .delete-confirm .actions { margin-top: .6rem; }
 #deleted-note { margin-bottom: 1.25rem; }
+
+/* ---------- Scope of interpretation, one quiet note under the yoga analysis (0.12.8) ---------- */
+.scope-note { margin-top: .9rem; padding-top: .8rem; border-top: 1px solid var(--stone); }
+.scope-note h4 { margin: 0 0 .2rem; font-size: .88rem; color: var(--slate); font-weight: 600; }
+.scope-note p { margin: 0; }

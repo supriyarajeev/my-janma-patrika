@@ -1993,12 +1993,13 @@ def test_ERR_011_a_slow_but_working_search_shows_searching_and_then_the_cities(l
 FAQ = ["What is My Janma Patrika?", "What information do I need to create my birth chart?", "Why is my exact birth time important?",
        "Why is the website sometimes slow to load?", "Why is the birth city dropdown taking time to appear?",
        "Should I download my Janma Patrika reports?", "How can I delete my birth details?", "Is my birth information private?",
-       "What will my Janma Patrika include?", "What are the 16 Life Areas?", "What are Yogas and Dashas?", "Can I ask questions about my birth chart?",
+       "What will my Janma Patrika include?", "What are the 16 Life Areas?", "What are Yogas and Dashas?",
+       "Are all yogas and doshas considered in the interpretations?", "Can I ask questions about my birth chart?",
        "Is my birth chart interpretation a prediction of my future?"]
 FAQ_GROUPS = ["Getting started", "Birth details and website", "Reports and privacy", "Understanding your chart"]
 
 
-FAQ_IN = {"what": 1, "need": 1, "time": 1, "slow": 2, "city": 2, "download": 3, "delete": 3, "private": 3, "include": 4, "areas": 4, "yogas": 4, "ask": 4, "prediction": 4}
+FAQ_IN = {"what": 1, "need": 1, "time": 1, "slow": 2, "city": 2, "download": 3, "delete": 3, "private": 3, "include": 4, "areas": 4, "yogas": 4, "scope": 4, "ask": 4, "prediction": 4}
 SHOWN = "e => !e.hidden && getComputedStyle(e).opacity === '1'"
 
 
@@ -2029,7 +2030,7 @@ def test_FAQ_001_home_page_questions_are_collapsed_compact_and_in_place(live_ser
     assert toggle.get_attribute("aria-expanded") == "false" and toggle.get_attribute("aria-controls") == "faq-panel" and not panel.is_visible()
     assert "Quick answers about using My Janma Patrika." in toggle.inner_text()
     items = sec.locator("details.faq-item")
-    assert items.count() == 13 and not any(items.nth(i).is_visible() for i in range(13))      # the whole section starts closed. Only the heading row shows
+    assert items.count() == 14 and not any(items.nth(i).is_visible() for i in range(14))      # the whole section starts closed. Only the heading row shows
     assert not sec.locator(".faq-cat").first.is_visible()
     order = page.evaluate("[...document.querySelectorAll('#free-reports, #faq, #explore')].map(e => e.id)")
     assert order == ["free-reports", "faq", "explore"]                                        # after the features, before the final call to action
@@ -2042,18 +2043,18 @@ def test_FAQ_001_home_page_questions_are_collapsed_compact_and_in_place(live_ser
     assert size_px <= 19.5 and size_px < float(page.locator("#free-reports h2").evaluate("e => getComputedStyle(e).fontSize")[:-2])   # smaller than the section headings around it
     assert abs(title.bounding_box()["x"] - sec.bounding_box()["x"]) <= 6                      # the heading starts where the categories will start
     count = page.locator("#faq-count")
-    assert count.text_content() == "13 questions" and count.is_visible() == (SIZES[size][0] > 560)    # counted from the list itself
+    assert count.text_content() == "14 questions" and count.is_visible() == (SIZES[size][0] > 560)    # counted from the list itself
     toggle.click()                                                                            # the whole row is the control
     _faq_open(page)
     assert toggle.get_attribute("aria-expanded") == "true"
     cats = sec.locator(".faq-cat")
     assert [t.strip() for t in sec.locator(".faq-cat-name").all_inner_texts()] == FAQ_GROUPS
-    assert [t.strip() for t in sec.locator(".faq-cat-count").all_inner_texts()] == ["3 questions", "2 questions", "3 questions", "5 questions"]
+    assert [t.strip() for t in sec.locator(".faq-cat-count").all_inner_texts()] == ["3 questions", "2 questions", "3 questions", "6 questions"]
     assert all(cats.nth(i).get_attribute("aria-expanded") == "false" and cats.nth(i).bounding_box()["height"] >= 48 for i in range(4))
-    assert not any(items.nth(i).is_visible() for i in range(13))                              # four rows to choose from, and no question yet
+    assert not any(items.nth(i).is_visible() for i in range(14))                              # four rows to choose from, and no question yet
     assert sec.bounding_box()["height"] <= (370 if size == "w320" else 330)
     assert [t.strip() for t in sec.locator("summary").all_text_contents()] == FAQ             # all thirteen are there, in their categories
-    assert sec.locator(".faq-group").evaluate_all("gs => gs.map(g => g.querySelectorAll('details').length)") == [3, 2, 3, 5]
+    assert sec.locator(".faq-group").evaluate_all("gs => gs.map(g => g.querySelectorAll('details').length)") == [3, 2, 3, 6]
     assert abs(cats.first.locator(".faq-cat-name").bounding_box()["x"] - title.bounding_box()["x"]) <= 2
     cats.nth(1).click()
     _faq_open(page, "city")
@@ -2162,6 +2163,51 @@ def test_FAQ_007_an_open_section_stays_open_when_the_page_redraws_and_stills_und
     page.locator("#faq-toggle").click()
     page.locator("#faq-cat-1").click()
     assert page.locator("#faq-what summary").is_visible()
+    ctx.close()
+
+
+SCOPE_FAQ = ["My Janma Patrika identifies selected classical yogas and provides personalized interpretations based on planetary placements, house lordships, planetary strengths and other chart factors.",
+             "However, not all traditional doshas and specialized astrological assessments are currently included. Interpretations involving conditions such as Mangal Dosha (Kuja Dosha), Sade Sati, Pitru Dosha and other tradition-specific combinations may require additional rules, cancellation assessments and expert judgment.",
+             "These conditions should not be evaluated in isolation. Their significance can vary depending on the complete birth chart, divisional charts, planetary periods and the interpretive tradition followed.",
+             "For this reason, My Janma Patrika does not claim to provide a complete assessment of every dosha or a definitive prediction about marriage, children, health or other life events. For such assessments, consultation with an experienced Jyotisha practitioner is recommended."]
+SCOPE_NOTE = "The readings cover selected yogas and chart combinations. They are not a substitute for a complete traditional Jyotisha consultation, including specialized dosha analysis and cancellation rules."
+
+
+@pytest.mark.parametrize("size", ["desktop", "w390"])
+def test_FAQ_008_scope_of_yogas_and_doshas_is_stated_once_in_the_faq_and_once_under_the_yogas(live_server, browser, size):
+    ctx, page = _page(browser, size)
+    page.goto(live_server)
+    _faq_open(page, "scope")
+    item = page.locator("#faq-scope")
+    assert item.locator("summary").inner_text().strip() == "Are all yogas and doshas considered in the interpretations?"
+    assert item.evaluate("e => e.closest('.faq-group').querySelector('.faq-cat-name').textContent") == "Understanding your chart"
+    assert [t.strip() for t in item.locator(".faq-answer p").all_inner_texts()] == SCOPE_FAQ          # the wording as supplied, word for word
+    assert item.locator(".faq-answer").bounding_box()["width"] <= 640 and page.evaluate(NO_SIDEWAYS)
+    assert page.locator("#scope-note").count() == 0                                          # the note belongs with the yogas, not on the home page
+    _open(page, live_server)
+    body = page.locator("body").inner_text()
+    assert "Scope of interpretation" not in body                                             # not repeated on the first screen of the chart
+    _tab(page, "yogas") if page.locator('#main-nav [data-tab="yogas"]').count() else None
+    if page.locator("#yoga-card").count() == 0:
+        for key in page.locator("#main-nav [data-tab]").evaluate_all("es => es.map(e => e.dataset.tab)"):
+            _tab(page, key)
+            if page.locator("#yoga-card").count():
+                break
+    card = page.locator("#yoga-card")
+    card.wait_for()
+    note = page.locator("#scope-note")
+    assert note.locator("h4").inner_text() == "Scope of interpretation" and note.locator("p").inner_text() == SCOPE_NOTE
+    assert page.locator("#yoga-card > :last-child").get_attribute("id") == "scope-note"      # below the whole yoga analysis
+    assert note.bounding_box()["height"] <= (95 if size == "desktop" else 165)               # a short note, not a banner
+    assert note.evaluate("e => getComputedStyle(e).backgroundColor") in ("rgba(0, 0, 0, 0)", "transparent")
+    assert not re.search(r"warning|badge|dosha score", note.get_attribute("class") or "")
+    assert page.locator("text=Scope of interpretation").count() == 1                         # stated once on the page
+    seen = 0
+    for key in page.locator("#main-nav [data-tab]").evaluate_all("es => es.map(e => e.dataset.tab)"):
+        _tab(page, key)
+        seen += page.locator("text=Scope of interpretation").count()
+    assert seen == 1                                                                         # and once in the whole chart
+    assert page.evaluate(NO_SIDEWAYS) and page.errors == []
     ctx.close()
 
 

@@ -569,6 +569,11 @@
         item("include", "What will my Janma Patrika include?", "Your reports explore planetary influences, yogas, 16 Life Areas, divisional charts and planetary periods (Dashas), with interpretations based on your individual birth chart."),
         item("areas", "What are the 16 Life Areas?", "They cover themes such as career, wealth, relationships, marriage, children, education, family, property, health, spirituality and important life phases."),
         item("yogas", "What are Yogas and Dashas?", "Yogas are planetary combinations traditionally associated with particular themes or tendencies. Dashas are planetary periods used in Jyotisha to interpret how different influences unfold over time."),
+        item("scope", "Are all yogas and doshas considered in the interpretations?", [
+          "My Janma Patrika identifies selected classical yogas and provides personalized interpretations based on planetary placements, house lordships, planetary strengths and other chart factors.",
+          "However, not all traditional doshas and specialized astrological assessments are currently included. Interpretations involving conditions such as Mangal Dosha (Kuja Dosha), Sade Sati, Pitru Dosha and other tradition-specific combinations may require additional rules, cancellation assessments and expert judgment.",
+          "These conditions should not be evaluated in isolation. Their significance can vary depending on the complete birth chart, divisional charts, planetary periods and the interpretive tradition followed.",
+          "For this reason, My Janma Patrika does not claim to provide a complete assessment of every dosha or a definitive prediction about marriage, children, health or other life events. For such assessments, consultation with an experienced Jyotisha practitioner is recommended."]),
         item("ask", "Can I ask questions about my birth chart?", "Yes. Ask Jyotisha lets you ask questions about your chart and explore personalized interpretations of its planetary combinations and timing."),
         item("prediction", "Is my birth chart interpretation a prediction of my future?", "Jyotisha offers a traditional framework for exploring tendencies, opportunities and challenges. Interpretations are not guarantees of future events or substitutes for professional advice.")]]
     ];
@@ -1029,7 +1034,10 @@
       y.partial.length ? disclose("Partly formed (" + y.partial.length + ")", false, list(y.partial.map(function (x) { return x.name + ". " + x.text; })), "yogas-partial") : null,
       y.not_established.length ? disclose("Checked and not formed (" + y.not_established.length + ")", false, el("p", { class: "small", text: y.not_established.join(", ") + "." }), "yogas-absent") : null,
       y.not_evaluated.length ? disclose("Not evaluated (" + y.not_evaluated.length + ")", false, list(y.not_evaluated.map(function (x) { return x.name + ". " + x.text; })), "yogas-skipped") : null,
-      el("p", { class: "small muted", id: "yoga-note", text: y.note || "" }));
+      el("p", { class: "small muted", id: "yoga-note", text: y.note || "" }),
+      // Fixed wording, shown once, under the yoga analysis. It reads nothing from the chart and changes nothing in it.
+      el("div", { class: "scope-note", id: "scope-note" }, el("h4", { text: "Scope of interpretation" }),
+        el("p", { class: "small muted", text: "The readings cover selected yogas and chart combinations. They are not a substitute for a complete traditional Jyotisha consultation, including specialized dosha analysis and cancellation rules." })));
   }
 
   /* The whole horoscope in a few sentences, from the same interpretation every other page reads. */

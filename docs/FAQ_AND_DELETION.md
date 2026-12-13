@@ -135,3 +135,28 @@ Details that matter.
 Tests. FAQ 001 at four sizes, FAQ 006 by click and by keyboard at two sizes, FAQ 007 for redraw and reduced motion, FAQ 002 and 003 for deletion through the new levels.
 
 A test correction. ERR 008 picked the first button in the suggestion list after Try again, which on a cold first search is still the Try again control for about half a second. The test now waits for a city. The page itself behaved correctly.
+
+## Version 0.12.8. Scope of interpretation and the dosha question
+
+A content and disclosure change only. No calculation, yoga, Dasha, interpretation or PDF code was touched. The only product files changed are `web/app.js` and `web/styles.css`.
+
+### What was added
+
+1. A 14th FAQ entry, "Are all yogas and doshas considered in the interpretations?", in the category Understanding your chart, after "What are Yogas and Dashas?". The four paragraphs are the supplied wording, word for word. The category count now reads 6 questions and the section count 14.
+2. A note titled "Scope of interpretation" as the last element of the yoga card on the Life Areas tab, under the yoga analysis. It is fixed text, shown once in the whole chart, with no background, badge or icon.
+
+### What was left alone, and why
+
+1. The PDF reports carry no scope note. The brief requires PDF contents to stay unchanged.
+2. The home page hero and positioning lines are unchanged. Nothing there claims that every yoga or dosha is covered.
+3. No dosha is calculated, scored or flagged anywhere.
+
+### Before and after comparison
+
+`backend/tools/compare_outputs.py` captures, for five invented births, the chart, the life area summary, all 16 life area readings and the text of the three PDFs. That is 105 outputs.
+
+| Check | Result |
+|---|---|
+| Outputs identical with the version number held at 0.12.7 | 105 of 105, after setting aside four clock fields and the current sky positions, which change every second |
+| PDF text identical with the version held | 15 of 15, page counts 1, 4 and 35 |
+| Outputs that differ once the version reads 0.12.8 | the fingerprint only, in the chart record and printed in each PDF. The fingerprint includes the application version by design and has changed with every release |
