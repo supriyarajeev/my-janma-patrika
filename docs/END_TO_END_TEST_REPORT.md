@@ -1,17 +1,17 @@
 # End to end test report
 
-Generated 14 December 2026, 05.12 UTC from a real run of the complete suite on the branch `main`, version 0.13.0. Every status below is read from the pytest result file by `backend/tools/make_test_report.py`. Nothing is marked passed by hand.
+Generated 14 December 2026, 08.30 UTC from a real run of the complete suite on the branch `main`, version 0.13.1. Every status below is read from the pytest result file by `backend/tools/make_test_report.py`. Nothing is marked passed by hand.
 
 ## 1. Summary
 
 | Measure | Count |
 |---|---|
-| Automated tests collected | 1339 |
-| Passed | 1338 |
+| Automated tests collected | 1340 |
+| Passed | 1339 |
 | Failed | 0 |
 | Blocked, automated but skipped | 1 |
 | Blocked, could not be run at all | 9 |
-| Run time | 518 seconds |
+| Run time | 507 seconds |
 
 ## 2. Result by suite
 
@@ -32,14 +32,14 @@ Generated 14 December 2026, 05.12 UTC from a real run of the complete suite on t
 | `test_reference_pyjhora.py` | 4 | 4 | 0 | 0 |
 | `test_refinement.py` | 99 | 99 | 0 | 0 |
 | `test_regression_api.py` | 91 | 91 | 0 | 0 |
-| `test_regression_browser.py` | 187 | 187 | 0 | 0 |
+| `test_regression_browser.py` | 188 | 188 | 0 | 0 |
 | `test_sources.py` | 12 | 12 | 0 | 0 |
 | `test_time_resolution.py` | 12 | 12 | 0 | 0 |
 | `test_twins.py` | 89 | 89 | 0 | 0 |
 | `test_vargas.py` | 70 | 70 | 0 | 0 |
 | `test_web_interface.py` | 4 | 4 | 0 | 0 |
 | `test_zodiac_boundaries.py` | 261 | 261 | 0 | 0 |
-| Total | 1339 | 1338 | 0 | 1 |
+| Total | 1340 | 1339 | 0 | 1 |
 
 ## 3. Named tests, one by one
 
@@ -623,7 +623,7 @@ The invented birth used throughout is 15 January 1990, 06.30, Bengaluru, unless 
 | SRC 005 | No answer cites a text a verse or sanskrit it did not retrieve | As expected | Pass | `tests/test_sources.py::test_SRC_005_no_answer_cites_a_text_a_verse_or_sanskrit_it_did_not_retrieve` |
 | SRC 006 | An unmet rule is never presented as established | As expected | Pass | `tests/test_sources.py::test_SRC_006_an_unmet_rule_is_never_presented_as_established` |
 | SRC 007 | Sources endpoint reports what is loaded and makes no classical claim | As expected | Pass | `tests/test_sources.py::test_SRC_007_sources_endpoint_reports_what_is_loaded_and_makes_no_classical_claim` |
-| SRC 008 | Methodology page states what is used and what is only planned | As expected | Pass | `tests/test_sources.py::test_SRC_008_methodology_page_states_what_is_used_and_what_is_only_planned` |
+| SRC 008 | Methodology page states what is used and what is pending | As expected | Pass | `tests/test_sources.py::test_SRC_008_methodology_page_states_what_is_used_and_what_is_pending` |
 
 ### Positions against NASA JPL Horizons
 

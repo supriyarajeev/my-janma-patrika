@@ -1642,7 +1642,7 @@ def test_CONF_002_a_birth_near_a_boundary_keeps_its_warning_and_the_chart_is_not
 
 # ---------- Sources and methodology (version 0.9.2) ----------
 
-def test_SRC_008_methodology_page_states_what_is_used_and_what_is_only_planned(live_server, browser):
+def test_SRC_008_methodology_page_states_what_is_used_and_what_is_pending(live_server, browser):
     ctx, page = _page(browser, "w390")
     page.goto(live_server)
     home = page.locator("main").inner_text()
@@ -1650,15 +1650,21 @@ def test_SRC_008_methodology_page_states_what_is_used_and_what_is_only_planned(l
         assert work not in home                                                            # no bibliography on the homepage
     page.get_by_role("button", name="Methodology").first.click()
     box = page.locator("#sources-method")
-    box.locator(".source-group").first.wait_for()
+    box.locator(".source-group").first.wait_for(state="attached")
+    assert not box.is_visible()                                                            # the full register is one click away, not in the way
+    page.locator("#method-register > summary").click()
     text = box.inner_text()
-    assert [h.strip() for h in box.locator("h4").all_inner_texts()] == ["Calculation standards", "Validation", "Classical texts", "Interpretation approach", "Historical context"]
+    assert [h.strip() for h in box.locator("h4").all_inner_texts()] == ["Calculation standards", "Comparisons", "Historical context"]
+    assert "Swiss Ephemeris 2.10.03" in text and "NASA JPL Horizons" in text and text.count("Pending.") == 2               # Jagannatha Hora and Parashara's Light
+    page.locator("#method-texts > summary").click()
+    refs = page.locator("#sources-texts").inner_text()
     for work in ("Brihat Parashara Hora Shastra", "Brihat Jataka", "Phaladeepika", "Saravali", "Jataka Parijata", "Uttara Kalamrita"):
-        assert work in text
-    assert text.count("Planned for future research. No edition selected, nothing verified.") == 6
-    assert "does not yet claim to be based on these texts" in text and "0 of its 22 interpretive rules" in text
-    assert "Swiss Ephemeris 2.10.03" in text and "NASA JPL Horizons" in text and text.count("Not yet done.") == 2          # Jagannatha Hora and Parashara's Light
-    assert "None of these shows that astrological prediction is valid." in text
+        assert work in refs
+    assert refs.count("Planned reference. Edition to be selected") == 6
+    claim = page.locator("#sources-claim").inner_text()
+    assert "has not yet been completed" in claim and "claim no classical authority" in claim and "0 of the 22 interpretive rules have been verified" in claim
+    whole = page.locator("#methodology").inner_text()
+    assert "not scientifically established prediction" in whole
     for claim in ("PhD", "endorsed", "scientifically validated", "100%", "100 percent accurate"):
         assert claim not in page.locator("main").inner_text()
     assert page.evaluate(NO_SIDEWAYS) and page.errors == []
@@ -2350,37 +2356,87 @@ def _method(page, live_server):
     page.goto(live_server)
     page.locator("#method-link").wait_for(state="attached")
     page.evaluate("document.getElementById('method-link').click()")
-    page.locator("#method-divisional").wait_for()
+    page.locator("#method-reading").wait_for()
+
+
+METHOD_SECTIONS = ["Astronomical calculations", "Birth-time accuracy", "Jyotisha framework", "How readings are produced", "Divisional chart methodology",
+                   "Calculation validation", "Interpretation methodology and sources", "What a reading is"]
+DEFENSIVE = ("Not yet done", "othing verified", "No practising astrologer has", "does not yet claim", "not independently interpreted", "unfinished", "experiment", "apolog")
 
 
 @pytest.mark.parametrize("size", ["desktop", "w390"])
-def test_AUD_001_methodology_states_birth_time_divisional_scope_and_what_is_still_outstanding(live_server, browser, size):
+def test_AUD_001_methodology_reads_as_documentation_and_states_scope_and_pending_work_once(live_server, browser, size):
     ctx, page = _page(browser, size)
     _method(page, live_server)
+    m = page.locator("#methodology")
+    assert [t.strip() for t in m.locator("section.method-section > h3").all_inner_texts()] == METHOD_SECTIONS
+    opening = page.locator("#method-overview").inner_text()
+    for word in ("Swiss Ephemeris", "Lahiri (Chitrapaksha)", "Parashari", "whole sign houses", "Vimshottari Dasha", "13 charts, D1 and 12 divisional charts", "examined independently"):
+        assert word in opening, word
+    assert not re.search(r"\bnot\b|pending|limit|caveat|however", opening, re.I)                         # it opens with what the product does
+    whole = m.inner_text()
+    for phrase in DEFENSIVE:
+        assert phrase not in whole, phrase
+    assert whole.count("not yet") == 1 and whole.count("Neecha Bhanga") == 1 and whole.count("Jagannatha Hora") == 1      # each limit stated once, in its place
     time_box = page.locator("#method-birth-time")
-    paras = [t.strip() for t in time_box.locator("p").all_inner_texts()]
-    assert paras[0] == BIRTH_TIME_NOTE and "start of that minute" in paras[1]
-    assert "1.3 to 5.9 days" in paras[2] and "any software" in paras[2] and "defect" not in time_box.inner_text().lower() and "second" not in paras[0]
-    order = page.evaluate("[...document.querySelectorAll('.narrow.stack h3')].map(e => e.textContent)")
-    assert order.index("Astronomy") + 1 == order.index("Birth time") and order.index("How the readings are produced") + 1 == order.index("How divisional charts are used")
+    assert time_box.locator("p").first.inner_text().strip() == BIRTH_TIME_NOTE
+    tt = time_box.inner_text()
+    assert "1.3 to 5.9 days" in tt and "in any software" in tt and "start of that minute" in tt and "10 to 24 minutes" in tt and "2 to 4 minutes" in tt
+    assert not re.search(r"defect|inaccura|unreliable", tt) and "second" not in BIRTH_TIME_NOTE
+    fr = page.locator("#method-framework").inner_text()
+    assert "13 in total. D1 and 12 divisional charts" in fr and "Jaimini, Krishnamurti Paddhati and Western techniques are not mixed in" in fr
+    rd = page.locator("#method-readings")
+    factors = [t.strip() for t in rd.locator("#method-factors li").all_inner_texts()]
+    assert len(factors) == 5 and "as a secondary check" in factors[2] and "sign dignity" in factors[2] and "Mahadasha and Antardasha" in factors[3]
+    rt = rd.inner_text()
+    assert "deterministic" in rt and "No language model writes or modifies" in rt and "primarily from the D1 chart" in rt and "traceable" in rt
+    assert "the related divisional chart" not in rt                                                      # the wording that suggested a full divisional reading is gone
+    assert "does not by itself point to a major outcome" in rt
     div = page.locator("#method-divisional")
-    assert div.locator("p").first.inner_text().strip() == DIVISIONAL_NOTE
+    assert DIVISIONAL_NOTE in [t.strip() for t in div.locator("p").all_inner_texts()]
+    assert div.locator("p").first.inner_text().startswith("All 13 charts are calculated in full and displayed")       # the capability comes first
     scope = [t.strip() for t in div.locator("#method-divisional-scope li").all_inner_texts()]
-    assert len(scope) == 4 and scope[0].startswith("Used as a secondary factor") and "Vargottama" in scope[1]
-    assert scope[2] == "Not currently used. Divisional Lagnas, divisional houses, divisional house lords and aspects within a divisional chart."
-    assert "Pratyantardasha" in scope[3] and "not independently interpreted" in scope[3]
-    assert "10 to 24 minutes" in div.inner_text() and "2 to 4 minutes" in div.inner_text() and "All 13 charts are calculated in full" in div.inner_text()
-    checks = page.locator("#method-checks").inner_text()
-    out = page.locator("#method-outstanding").inner_text()
-    assert "Jagannatha Hora has not yet been made" in out and "named editions of the classical texts" in out and "practising astrologer has not yet" in out
-    assert "established astronomical and astrological conventions" in checks and "Internal testing is extensive" in checks and "Some external comparisons are complete" in checks
-    whole = page.locator(".narrow.stack").inner_text()
+    assert len(scope) == 5 and scope[0] == "Primary. The D1 chart." and scope[1].startswith("Secondary factor.") and "Vargottama" in scope[2]
+    assert scope[3] == "Outside the current readings. Divisional Lagnas, divisional houses, divisional house lords and aspects within a divisional chart."
+    assert "Pratyantardasha" in scope[4] and "The readings interpret the Mahadasha and Antardasha." in scope[4]
+    checks = page.locator("#method-checks")
+    assert [t.strip() for t in checks.locator(":scope > h4").all_inner_texts()] == ["1. Internal testing", "2. External astronomical comparisons",
+                                                                                     "3. Independent Jyotisha software", "4. Comparisons pending"]
+    ct = checks.inner_text()
+    for done in ("Every boundary of sign, Nakshatra, Pada and division", "recalculated by separate code", "NASA JPL Horizons", "PyJHora", "Historical time zone rules"):
+        assert done in ct, done
+    assert "a small sample" in ct and "uses the same ephemeris" in ct                                   # the size and independence of the samples are not overstated
+    assert [t.strip() for t in page.locator("#method-outstanding li").all_inner_texts()] == ["Jagannatha Hora.", "Parashara's Light."]
     for claim in ("fully validated", "validated by Jagannatha", "verified against the classical", "100%", "guarantee"):
         assert claim not in whole.replace("never guarantees", ""), claim
-    assert "13 in total. D1 and 12 divisional charts" in whole and "13 divisional" not in whole
-    assert whole.count("Neecha Bhanga") == 1 and "does not by itself point to a major outcome" in whole
-    assert max(len(p) for p in page.locator(".narrow.stack p").all_inner_texts()) < 560                 # no dense blocks
+    last = page.locator("#method-reading").inner_text()
+    assert "not scientifically established prediction" in last and "death, length of life, remedies, gemstones, lucky numbers and chart matching are declined" in last
+    assert max(len(p) for p in m.locator("p").all_inner_texts()) < 520 and m.locator("section.method-section").count() == 8
+    assert m.locator(".notice, .warning, [role=alert]").count() == 0                                     # no warning boxes
     assert page.evaluate(NO_SIDEWAYS) and page.errors == []
+    page.get_by_role("button", name="Back").click()
+    assert page.locator("#explore").count() == 1 or page.locator("main").count() == 1
+    ctx.close()
+
+
+def test_AUD_005_home_page_and_methodology_describe_the_same_capabilities(live_server, browser):
+    ctx, page = _page(browser)
+    page.goto(live_server)
+    page.locator("#explore").wait_for()
+    home = page.locator("main").inner_text()
+    card = page.locator("#explore").inner_text()
+    for word in ("Parashari Jyotisha", "Sidereal", "Lahiri (Chitrapaksha)", "Whole sign from the Lagna", "Vimshottari Dasha", "D1 and 12 divisional charts", "Swiss Ephemeris"):
+        assert word in card, word
+    for word in ("divisional charts", "Vimshottari Dasha", "Nakshatra", "areas of life", "PDF reports"):
+        assert word in home, word
+    hero = page.locator(".hero").inner_text()
+    for word in ("not yet", "pending", "unverified", "has not been", "limitation"):
+        assert word not in hero.lower() and word not in card.lower(), word                             # the home page leads with what the product does
+    assert page.locator(".hero button", has_text="How it is calculated").count() == 1 and page.locator("#explore button", has_text="Read the full methodology").count() == 1
+    page.locator("#explore button", has_text="Read the full methodology").click()
+    page.locator("#method-reading").wait_for()
+    assert "13 charts, D1 and 12 divisional charts" in page.locator("#method-overview").inner_text()
+    assert page.errors == []
     ctx.close()
 
 

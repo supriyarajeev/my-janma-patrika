@@ -745,3 +745,11 @@ form.card .btn[type="submit"].busy[disabled] { background: var(--indigo); border
 .yoga-defining h4 { color: var(--slate); }
 #method-divisional-scope { margin: .2rem 0 .6rem 1.1rem; padding: 0; line-height: 1.55; }
 #method-divisional-scope li { margin-bottom: .3rem; }
+
+/* ---------- Methodology as a documentation page (0.13.1) ---------- */
+.method-section h4 { margin: 1rem 0 .25rem; font-size: .92rem; color: var(--indigo); }
+.method-section h4:first-of-type { margin-top: .4rem; }
+.method-list { margin: .2rem 0 .6rem 1.1rem; padding: 0; line-height: 1.55; }
+.method-list li { margin-bottom: .3rem; }
+.method-section .disclose { margin-top: .8rem; }
+#method-overview p { max-width: 62ch; }
