@@ -485,9 +485,9 @@
               el("span", null, el("strong", { text: r[0] }), el("span", { class: "what", text: r[1] })));
           })),
         el("p", { class: "reports-close", id: "reports-close", text: "All three reports are included \u2014 download, save and revisit anytime." })),
-      faqSection(hasSaved()),
       el("hr", { class: "rule-gold" }),
-      el("section", { class: "grid two", id: "explore" },
+      // One reading column. The method first, then the questions it raises, then how to read the result.
+      el("section", { class: "home-col", id: "explore" },
         el("div", { class: "card" },
           el("h2", { text: "Calculation method" }),
           el("ul", { class: "convention-list" },
@@ -500,7 +500,9 @@
             convRow("Astronomy", "Swiss Ephemeris")
           ),
           el("div", { class: "actions" }, el("button", { class: "btn quiet", type: "button", text: "Read the full methodology", onclick: function () { go("method"); } }))
-        ),
+        )),
+      faqSection(hasSaved()),
+      el("section", { class: "home-col", id: "how-to-read" },
         el("div", { class: "card" },
           el("h2", { text: "How to read it" }),
           el("p", { text: "Planetary positions are astronomy. They are calculated with the Swiss Ephemeris and checked against independent references." }),
@@ -566,14 +568,21 @@
         item("delete", "How can I delete my birth details?", deleting),
         item("private", "Is my birth information private?", privacy)]],
       ["Understanding your chart", [
-        item("include", "What will my Janma Patrika include?", "Your reports explore planetary influences, yogas, 16 Life Areas, divisional charts and planetary periods (Dashas), with interpretations based on your individual birth chart."),
+        item("include", "What does my Janma Patrika include?", "Your reports explore planetary influences, yogas, 16 Life Areas, divisional charts and planetary periods (Dashas), with interpretations based on your individual birth chart."),
         item("areas", "What are the 16 Life Areas?", "They cover themes such as career, wealth, relationships, marriage, children, education, family, property, health, spirituality and important life phases."),
-        item("yogas", "What are Yogas and Dashas?", "Yogas are planetary combinations traditionally associated with particular themes or tendencies. Dashas are planetary periods used in Jyotisha to interpret how different influences unfold over time."),
-        item("scope", "Are all yogas and doshas considered in the interpretations?", [
+        item("dashas", "What are planetary periods (Dashas)?", [
+          "Dashas are planetary periods in Vedic astrology that help describe the timing of different life themes and experiences. My Janma Patrika uses the Vimshottari Dasha system to show your Mahadasha, Antardasha and Pratyantardasha periods, including their start and end dates.",
+          "Each period is associated with a planetary influence, interpreted in the context of your birth chart."]),
+        item("yogas", "What are Yogas in Jyotisha?", "Yogas are traditional combinations of planets and their relationships in a birth chart. They are interpreted based on factors such as planetary placements, house lordships, dignity and strength. My Janma Patrika identifies selected classical yogas and explains their significance in the context of your birth chart."),
+        item("allyogas", "Are all yogas included in my interpretation?", [
           "My Janma Patrika identifies selected classical yogas and provides personalized interpretations based on planetary placements, house lordships, planetary strengths and other chart factors.",
-          "However, not all traditional doshas and specialized astrological assessments are currently included. Interpretations involving conditions such as Mangal Dosha (Kuja Dosha), Sade Sati, Pitru Dosha and other tradition-specific combinations may require additional rules, cancellation assessments and expert judgment.",
+          "The platform does not claim to cover every yoga described in the many traditions of Jyotisha. The combinations included in the reading are those currently supported by its interpretation framework.",
+          "The significance of any yoga depends on the complete birth chart and should not be judged by its name alone."]),
+        item("doshas", "Does My Janma Patrika assess doshas such as Mangal Dosha and Sade Sati?", [
+          "My Janma Patrika focuses on birth-chart calculations, selected classical yogas and personalized interpretations based on the planetary placements and chart factors it supports.",
+          "Not all traditional doshas and specialized astrological assessments are currently included. Conditions such as Mangal Dosha (Kuja Dosha), Sade Sati, Pitru Dosha and other tradition-specific combinations may require additional rules, cancellation assessments and expert judgment.",
           "These conditions should not be evaluated in isolation. Their significance can vary depending on the complete birth chart, divisional charts, planetary periods and the interpretive tradition followed.",
-          "For this reason, My Janma Patrika does not claim to provide a complete assessment of every dosha or a definitive prediction about marriage, children, health or other life events. For such assessments, consultation with an experienced Jyotisha practitioner is recommended."]),
+          "For this reason, My Janma Patrika does not claim to provide a complete assessment of every dosha or definitive predictions about marriage, children, health or other life events. For such assessments, consultation with an experienced Jyotisha practitioner is recommended."]),
         item("ask", "Can I ask questions about my birth chart?", "Yes. Ask Jyotisha lets you ask questions about your chart and explore personalized interpretations of its planetary combinations and timing."),
         item("prediction", "Is my birth chart interpretation a prediction of my future?", "Jyotisha offers a traditional framework for exploring tendencies, opportunities and challenges. Interpretations are not guarantees of future events or substitutes for professional advice.")]]
     ];
@@ -607,7 +616,7 @@
       onclick: function () { setOpen(toggle.getAttribute("aria-expanded") !== "true"); } },
       el("span", { class: "faq-head" },
         el("span", { class: "faq-title", id: "faq-title", role: "heading", "aria-level": "2", text: "Frequently asked questions" }),
-        el("span", { class: "faq-sub", text: "Quick answers about using My Janma Patrika." })),
+        el("span", { class: "faq-sub", text: "Answers about your birth chart, interpretations, reports and methodology." })),
       el("span", { class: "faq-count", id: "faq-count", text: count + " questions" }),
       el("span", { class: "faq-chevron", "aria-hidden": "true" }));
     return el("section", { class: "faq", id: "faq" }, toggle, panel);

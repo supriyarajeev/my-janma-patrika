@@ -1993,13 +1993,13 @@ def test_ERR_011_a_slow_but_working_search_shows_searching_and_then_the_cities(l
 FAQ = ["What is My Janma Patrika?", "What information do I need to create my birth chart?", "Why is my exact birth time important?",
        "Why is the website sometimes slow to load?", "Why is the birth city dropdown taking time to appear?",
        "Should I download my Janma Patrika reports?", "How can I delete my birth details?", "Is my birth information private?",
-       "What will my Janma Patrika include?", "What are the 16 Life Areas?", "What are Yogas and Dashas?",
-       "Are all yogas and doshas considered in the interpretations?", "Can I ask questions about my birth chart?",
+       "What does my Janma Patrika include?", "What are the 16 Life Areas?", "What are planetary periods (Dashas)?", "What are Yogas in Jyotisha?",
+       "Are all yogas included in my interpretation?", "Does My Janma Patrika assess doshas such as Mangal Dosha and Sade Sati?", "Can I ask questions about my birth chart?",
        "Is my birth chart interpretation a prediction of my future?"]
 FAQ_GROUPS = ["Getting started", "Birth details and website", "Reports and privacy", "Understanding your chart"]
 
 
-FAQ_IN = {"what": 1, "need": 1, "time": 1, "slow": 2, "city": 2, "download": 3, "delete": 3, "private": 3, "include": 4, "areas": 4, "yogas": 4, "scope": 4, "ask": 4, "prediction": 4}
+FAQ_IN = {"what": 1, "need": 1, "time": 1, "slow": 2, "city": 2, "download": 3, "delete": 3, "private": 3, "include": 4, "areas": 4, "dashas": 4, "yogas": 4, "allyogas": 4, "doshas": 4, "ask": 4, "prediction": 4}
 SHOWN = "e => !e.hidden && getComputedStyle(e).opacity === '1'"
 
 
@@ -2025,41 +2025,46 @@ def test_FAQ_001_home_page_questions_are_collapsed_compact_and_in_place(live_ser
     page.goto(live_server)
     sec = page.locator("#faq")
     sec.wait_for()
+    page.wait_for_load_state("networkidle")                                                   # the sample chart has arrived, so the page is not redrawn mid check
     assert sec.get_by_role("heading", name="Frequently asked questions", exact=True, level=2).is_visible()
     toggle, panel = page.locator("#faq-toggle"), page.locator("#faq-panel")
     assert toggle.get_attribute("aria-expanded") == "false" and toggle.get_attribute("aria-controls") == "faq-panel" and not panel.is_visible()
-    assert "Quick answers about using My Janma Patrika." in toggle.inner_text()
+    assert "Answers about your birth chart, interpretations, reports and methodology." in toggle.inner_text()
     items = sec.locator("details.faq-item")
-    assert items.count() == 14 and not any(items.nth(i).is_visible() for i in range(14))      # the whole section starts closed. Only the heading row shows
+    assert items.count() == 16 and not any(items.nth(i).is_visible() for i in range(16))      # the whole section starts closed. Only the heading row shows
     assert not sec.locator(".faq-cat").first.is_visible()
-    order = page.evaluate("[...document.querySelectorAll('#free-reports, #faq, #explore')].map(e => e.id)")
-    assert order == ["free-reports", "faq", "explore"]                                        # after the features, before the final call to action
+    order = page.evaluate("[...document.querySelectorAll('#what-title, #free-reports, #explore, #faq, #how-to-read')].map(e => e.id)")
+    assert order == ["what-title", "free-reports", "explore", "faq", "how-to-read"]           # contents, reports, method, questions, how to read it
+    assert page.locator("#explore h2").inner_text() == "Calculation method" and page.locator("#how-to-read h2").inner_text() == "How to read it"
     box, reports = sec.bounding_box(), page.locator("#free-reports").bounding_box()
-    assert box["height"] <= (130 if size == "w320" else 110)                                  # one quiet row while closed
-    assert 30 <= box["y"] - (reports["y"] + reports["height"]) <= 42                          # a clear but modest gap from the reports above
+    assert box["height"] <= (160 if size == "w320" else 110)                                  # one quiet row while closed
+    method = page.locator("#explore").bounding_box()
+    assert 30 <= box["y"] - (method["y"] + method["height"]) <= 42                            # a clear but modest gap from the method above
+    assert 30 <= page.locator("#how-to-read").bounding_box()["y"] - (box["y"] + box["height"]) <= 42      # and the same below
     assert box["width"] <= 44 * 16 + 1
     title = toggle.locator(".faq-title")
     size_px = float(title.evaluate("e => getComputedStyle(e).fontSize")[:-2])
-    assert size_px <= 19.5 and size_px < float(page.locator("#free-reports h2").evaluate("e => getComputedStyle(e).fontSize")[:-2])   # smaller than the section headings around it
+    assert size_px <= 21 and size_px < float(page.locator("#free-reports h2").evaluate("e => getComputedStyle(e).fontSize")[:-2])   # smaller than the section headings around it
     assert abs(title.bounding_box()["x"] - sec.bounding_box()["x"]) <= 6                      # the heading starts where the categories will start
     count = page.locator("#faq-count")
-    assert count.text_content() == "14 questions" and count.is_visible() == (SIZES[size][0] > 560)    # counted from the list itself
+    assert count.text_content() == "16 questions" and count.is_visible() == (SIZES[size][0] > 560)    # counted from the list itself
     toggle.click()                                                                            # the whole row is the control
     _faq_open(page)
     assert toggle.get_attribute("aria-expanded") == "true"
     cats = sec.locator(".faq-cat")
     assert [t.strip() for t in sec.locator(".faq-cat-name").all_inner_texts()] == FAQ_GROUPS
-    assert [t.strip() for t in sec.locator(".faq-cat-count").all_inner_texts()] == ["3 questions", "2 questions", "3 questions", "6 questions"]
+    assert [t.strip() for t in sec.locator(".faq-cat-count").all_inner_texts()] == ["3 questions", "2 questions", "3 questions", "8 questions"]
     assert all(cats.nth(i).get_attribute("aria-expanded") == "false" and cats.nth(i).bounding_box()["height"] >= 48 for i in range(4))
-    assert not any(items.nth(i).is_visible() for i in range(14))                              # four rows to choose from, and no question yet
-    assert sec.bounding_box()["height"] <= (370 if size == "w320" else 330)
+    assert not any(items.nth(i).is_visible() for i in range(16))                              # four rows to choose from, and no question yet
+    assert sec.bounding_box()["height"] <= (420 if size == "w320" else 330)
     assert [t.strip() for t in sec.locator("summary").all_text_contents()] == FAQ             # all thirteen are there, in their categories
-    assert sec.locator(".faq-group").evaluate_all("gs => gs.map(g => g.querySelectorAll('details').length)") == [3, 2, 3, 6]
+    assert sec.locator(".faq-group").evaluate_all("gs => gs.map(g => g.querySelectorAll('details').length)") == [3, 2, 3, 8]
     assert abs(cats.first.locator(".faq-cat-name").bounding_box()["x"] - title.bounding_box()["x"]) <= 2
     cats.nth(1).click()
     _faq_open(page, "city")
     assert cats.nth(1).get_attribute("aria-expanded") == "true" and page.locator("#faq-slow summary").is_visible() and not page.locator("#faq-what summary").is_visible()
-    assert 0 < page.locator("#faq-city summary").bounding_box()["x"] - title.bounding_box()["x"] <= 18        # a slight step in, no deep nesting
+    inset = float(page.locator("#faq-city summary").evaluate("e => getComputedStyle(e).paddingLeft")[:-2])
+    assert 0 < page.locator("#faq-city summary").bounding_box()["x"] + inset - title.bounding_box()["x"] <= 18    # a slight step in, no deep nesting
     for key in ("slow", "city"):
         assert page.locator(f"#faq-{key} summary").bounding_box()["height"] >= 44
     assert page.locator("#faq-slow summary").evaluate("e => getComputedStyle(e).fontWeight") in ("500", "400")       # readable, not heavy
@@ -2115,6 +2120,7 @@ def test_FAQ_006_the_whole_section_opens_and_closes_by_click_and_keyboard(live_s
     page.keyboard.press("Tab")
     assert page.evaluate("document.activeElement.closest('details').id") == "faq-include"
     page.keyboard.press("Tab"); page.keyboard.press("Space")
+    _until(page, lambda: page.locator("#faq-areas .faq-answer").is_visible())                 # the answer eases open
     assert page.locator("#faq-areas .faq-answer").is_visible() and page.locator("#faq-cat-4").get_attribute("aria-expanded") == "true"
     page.locator("#faq-areas .faq-answer").click()                                            # a click on an answer changes nothing
     assert page.locator("#faq-areas .faq-answer").is_visible() and page.locator("#faq-cat-4").get_attribute("aria-expanded") == "true"
@@ -2166,47 +2172,84 @@ def test_FAQ_007_an_open_section_stays_open_when_the_page_redraws_and_stills_und
     ctx.close()
 
 
-SCOPE_FAQ = ["My Janma Patrika identifies selected classical yogas and provides personalized interpretations based on planetary placements, house lordships, planetary strengths and other chart factors.",
-             "However, not all traditional doshas and specialized astrological assessments are currently included. Interpretations involving conditions such as Mangal Dosha (Kuja Dosha), Sade Sati, Pitru Dosha and other tradition-specific combinations may require additional rules, cancellation assessments and expert judgment.",
-             "These conditions should not be evaluated in isolation. Their significance can vary depending on the complete birth chart, divisional charts, planetary periods and the interpretive tradition followed.",
-             "For this reason, My Janma Patrika does not claim to provide a complete assessment of every dosha or a definitive prediction about marriage, children, health or other life events. For such assessments, consultation with an experienced Jyotisha practitioner is recommended."]
+DASHAS_FAQ = ["Dashas are planetary periods in Vedic astrology that help describe the timing of different life themes and experiences. My Janma Patrika uses the Vimshottari Dasha system to show your Mahadasha, Antardasha and Pratyantardasha periods, including their start and end dates.",
+              "Each period is associated with a planetary influence, interpreted in the context of your birth chart."]
+YOGAS_FAQ = ["Yogas are traditional combinations of planets and their relationships in a birth chart. They are interpreted based on factors such as planetary placements, house lordships, dignity and strength. My Janma Patrika identifies selected classical yogas and explains their significance in the context of your birth chart."]
+ALL_YOGAS_FAQ = ["My Janma Patrika identifies selected classical yogas and provides personalized interpretations based on planetary placements, house lordships, planetary strengths and other chart factors.",
+                 "The platform does not claim to cover every yoga described in the many traditions of Jyotisha. The combinations included in the reading are those currently supported by its interpretation framework.",
+                 "The significance of any yoga depends on the complete birth chart and should not be judged by its name alone."]
+DOSHAS_FAQ = ["My Janma Patrika focuses on birth-chart calculations, selected classical yogas and personalized interpretations based on the planetary placements and chart factors it supports.",
+              "Not all traditional doshas and specialized astrological assessments are currently included. Conditions such as Mangal Dosha (Kuja Dosha), Sade Sati, Pitru Dosha and other tradition-specific combinations may require additional rules, cancellation assessments and expert judgment.",
+              "These conditions should not be evaluated in isolation. Their significance can vary depending on the complete birth chart, divisional charts, planetary periods and the interpretive tradition followed.",
+              "For this reason, My Janma Patrika does not claim to provide a complete assessment of every dosha or definitive predictions about marriage, children, health or other life events. For such assessments, consultation with an experienced Jyotisha practitioner is recommended."]
 SCOPE_NOTE = "The readings cover selected yogas and chart combinations. They are not a substitute for a complete traditional Jyotisha consultation, including specialized dosha analysis and cancellation rules."
 
 
 @pytest.mark.parametrize("size", ["desktop", "w390"])
-def test_FAQ_008_scope_of_yogas_and_doshas_is_stated_once_in_the_faq_and_once_under_the_yogas(live_server, browser, size):
+def test_FAQ_008_scope_of_yogas_and_doshas_is_stated_in_the_faq_and_once_under_the_yogas(live_server, browser, size):
     ctx, page = _page(browser, size)
     page.goto(live_server)
-    _faq_open(page, "scope")
-    item = page.locator("#faq-scope")
-    assert item.locator("summary").inner_text().strip() == "Are all yogas and doshas considered in the interpretations?"
-    assert item.evaluate("e => e.closest('.faq-group').querySelector('.faq-cat-name').textContent") == "Understanding your chart"
-    assert [t.strip() for t in item.locator(".faq-answer p").all_inner_texts()] == SCOPE_FAQ          # the wording as supplied, word for word
-    assert item.locator(".faq-answer").bounding_box()["width"] <= 640 and page.evaluate(NO_SIDEWAYS)
+    for key, want in (("dashas", DASHAS_FAQ), ("yogas", YOGAS_FAQ), ("allyogas", ALL_YOGAS_FAQ), ("doshas", DOSHAS_FAQ)):
+        _faq_open(page, key)
+        item = page.locator(f"#faq-{key}")
+        assert item.evaluate("e => e.closest('.faq-group').querySelector('.faq-cat-name').textContent") == "Understanding your chart"
+        assert [t.strip() for t in item.locator(".faq-answer p").all_inner_texts()] == want     # the wording as supplied, word for word
+        assert item.locator(".faq-answer").bounding_box()["width"] <= 660 and page.evaluate(NO_SIDEWAYS)
+    assert page.locator("#faq details[open]").count() == 1                                    # opening each one closed the one before
+    faq = page.locator("#faq").inner_text().lower()
+    for word in ("dosha score", "you have", "your chart has mangal", "no dosha", "free of"):    # nothing is said to be found or ruled out
+        assert word not in faq, word
     assert page.locator("#scope-note").count() == 0                                          # the note belongs with the yogas, not on the home page
     _open(page, live_server)
-    body = page.locator("body").inner_text()
-    assert "Scope of interpretation" not in body                                             # not repeated on the first screen of the chart
-    _tab(page, "yogas") if page.locator('#main-nav [data-tab="yogas"]').count() else None
-    if page.locator("#yoga-card").count() == 0:
-        for key in page.locator("#main-nav [data-tab]").evaluate_all("es => es.map(e => e.dataset.tab)"):
-            _tab(page, key)
-            if page.locator("#yoga-card").count():
-                break
-    card = page.locator("#yoga-card")
-    card.wait_for()
-    note = page.locator("#scope-note")
-    assert note.locator("h4").inner_text() == "Scope of interpretation" and note.locator("p").inner_text() == SCOPE_NOTE
-    assert page.locator("#yoga-card > :last-child").get_attribute("id") == "scope-note"      # below the whole yoga analysis
-    assert note.bounding_box()["height"] <= (95 if size == "desktop" else 165)               # a short note, not a banner
-    assert note.evaluate("e => getComputedStyle(e).backgroundColor") in ("rgba(0, 0, 0, 0)", "transparent")
-    assert not re.search(r"warning|badge|dosha score", note.get_attribute("class") or "")
-    assert page.locator("text=Scope of interpretation").count() == 1                         # stated once on the page
+    assert "Scope of interpretation" not in page.locator("body").inner_text()                # not repeated on the first screen of the chart
     seen = 0
     for key in page.locator("#main-nav [data-tab]").evaluate_all("es => es.map(e => e.dataset.tab)"):
         _tab(page, key)
         seen += page.locator("text=Scope of interpretation").count()
-    assert seen == 1                                                                         # and once in the whole chart
+        if page.locator("#yoga-card").count():
+            note = page.locator("#scope-note")
+            assert note.locator("h4").inner_text() == "Scope of interpretation" and note.locator("p").inner_text() == SCOPE_NOTE
+            assert page.locator("#yoga-card > :last-child").get_attribute("id") == "scope-note"      # below the whole yoga analysis
+            assert note.bounding_box()["height"] <= (95 if size == "desktop" else 165)               # a short note, not a banner
+            assert note.evaluate("e => getComputedStyle(e).backgroundColor") in ("rgba(0, 0, 0, 0)", "transparent")
+    assert seen == 1                                                                         # once in the whole chart
+    assert page.evaluate(NO_SIDEWAYS) and page.errors == []
+    ctx.close()
+
+
+@pytest.mark.parametrize("size", ["desktop", "w390"])
+def test_FAQ_009_question_rows_use_chevrons_a_tint_when_open_and_one_open_at_a_time(live_server, browser, size):
+    ctx, page = _page(browser, size)
+    page.goto(live_server)
+    _faq_open(page, "include")
+    AFTER = "e => { const s = getComputedStyle(e, '::after'); return [s.content, s.transform, s.borderBottomWidth, s.width]; }"
+    opened, closed = page.locator("#faq-include"), page.locator("#faq-areas")
+    co, cc = opened.locator("summary").evaluate(AFTER), closed.locator("summary").evaluate(AFTER)
+    assert co[0] == cc[0] == '""' and co[2] == cc[2] and co[2] in ("1px", "1.5px") and float(cc[3][:-2]) <= 8      # a small drawn chevron, no plus or minus sign
+    assert co[1] != cc[1] and "matrix" in co[1] and "matrix" in cc[1]                         # it turns when the row opens
+    _until(page, lambda: opened.evaluate("e => getComputedStyle(e).backgroundColor") == "rgb(238, 242, 243)")   # a faint tint marks the open row
+    assert closed.evaluate("e => getComputedStyle(e).backgroundColor") in ("rgba(0, 0, 0, 0)", "transparent")
+    assert opened.evaluate("e => getComputedStyle(e).boxShadow") == "none" and opened.evaluate("e => getComputedStyle(e).borderTopWidth") == "0px"   # no card
+    closed.locator("summary").scroll_into_view_if_needed()
+    row = closed.locator("summary").bounding_box()
+    assert row["height"] >= 52 and abs(row["width"] - closed.bounding_box()["width"]) <= 1    # roomy rows, and the row is as wide as its item
+    page.mouse.click(row["x"] + 6, row["y"] + row["height"] - 4)                              # a click at the far corner of the row still opens it
+    assert closed.get_attribute("open") is not None and opened.get_attribute("open") is None  # and the one before closes
+    row = closed.locator("summary").bounding_box()
+    page.mouse.click(row["x"] + row["width"] - 30, row["y"] + 8)                              # the same row again closes it
+    assert closed.get_attribute("open") is None and page.locator("#faq details[open]").count() == 0
+    assert page.locator("#faq-cat-4").get_attribute("aria-expanded") == "true"                # the category stayed open throughout
+    closed.locator("summary").focus(); page.keyboard.press("Enter")
+    assert closed.get_attribute("open") is not None
+    assert closed.locator("summary").evaluate("e => getComputedStyle(e).outlineStyle") != "none"      # a visible focus ring from the keyboard
+    assert "0.25s" in closed.locator(".faq-answer").evaluate("e => getComputedStyle(e).animationDuration")
+    page.keyboard.press("Space")
+    assert closed.get_attribute("open") is None
+    page.locator("#faq-cat-1").click()                                                        # categories still fold on their own
+    _until(page, lambda: page.locator("#faq-cat-panel-4").evaluate("e => e.hidden"))
+    assert page.locator("#faq-cat-1").get_attribute("aria-expanded") == "true" and page.locator("#faq-cat-4").get_attribute("aria-expanded") == "false"
+    seps = page.locator("#faq-cat-panel-1 .faq-item").evaluate_all("es => es.map(e => getComputedStyle(e).borderBottomWidth)")
+    assert seps[:-1] == ["1px"] * (len(seps) - 1)                                             # thin separators between questions
     assert page.evaluate(NO_SIDEWAYS) and page.errors == []
     ctx.close()
 

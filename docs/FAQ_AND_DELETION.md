@@ -160,3 +160,46 @@ A content and disclosure change only. No calculation, yoga, Dasha, interpretatio
 | Outputs identical with the version number held at 0.12.7 | 105 of 105, after setting aside four clock fields and the current sky positions, which change every second |
 | PDF text identical with the version held | 15 of 15, page counts 1, 4 and 35 |
 | Outputs that differ once the version reads 0.12.8 | the fingerprint only, in the chart record and printed in each PDF. The fingerprint includes the application version by design and has changed with every release |
+
+## Version 0.12.9. FAQ placement, question rows and the yoga and dosha answers
+
+A front-end and content change only. Product files changed are `web/app.js` and `web/styles.css`. No calculation, yoga, Dasha, interpretation or PDF code was touched.
+
+### Home page order
+
+Before. Contents, three reports, questions, then Calculation method and How to read it side by side.
+After. Contents, three reports, Calculation method, questions, How to read it.
+
+The two cards used to share a row on wide screens. Placing the questions between them means they now stack in one 44 rem reading column, the same width as the questions. On phones they already stacked.
+
+### Questions
+
+| Item | Before | After |
+|---|---|---|
+| Total | 14 | 16 |
+| Understanding your chart | 6 | 8 |
+| Subtitle | Quick answers about using My Janma Patrika. | Answers about your birth chart, interpretations, reports and methodology. |
+| Heading | 19.2 px, weight 600 | 20.8 px, weight 700 |
+
+1. "What are Yogas and Dashas?" is replaced by two questions, "What are planetary periods (Dashas)?" and "What are Yogas in Jyotisha?", in that order. Both answers are the supplied wording.
+2. The 0.12.8 question "Are all yogas and doshas considered in the interpretations?" is split into "Are all yogas included in my interpretation?" and "Does My Janma Patrika assess doshas such as Mangal Dosha and Sade Sati?". Both answers are the supplied wording, word for word.
+3. "What will my Janma Patrika include?" now reads "What does my Janma Patrika include?", as written in the final order of the follow-up brief. Its answer is unchanged.
+4. The other eleven questions and answers are unchanged.
+
+Order in Understanding your chart. Include, 16 Life Areas, Dashas, Yogas, all yogas, doshas, ask, prediction.
+
+### Question rows
+
+1. A small chevron replaces the plus and minus. It points down when closed and up when open.
+2. The open row carries a faint tint (the existing soft stone colour). No border, shadow or card.
+3. Row padding is 15 px top and bottom, minimum height 52 px, and the whole row is the control.
+4. Answers ease open over 0.25 s. Browsers that support animating the height of a details element also ease closed. Others close at once. Nothing moves under the reduced motion setting.
+5. One question open at a time, a second click closes it, categories fold independently. Enter and Space work, with a visible focus ring.
+
+### Scope note
+
+Unchanged from 0.12.8. It sits once, under the yoga analysis.
+
+### Before and after comparison
+
+`backend/tools/compare_outputs.py`, five invented births, 105 outputs, version held constant. 105 of 105 identical after setting aside timestamps and the current sky. PDF text identical for 15 of 15.

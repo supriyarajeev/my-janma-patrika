@@ -1,17 +1,17 @@
 # End to end test report
 
-Generated 13 December 2026, 23.33 UTC from a real run of the complete suite on the branch `main`, version 0.12.8. Every status below is read from the pytest result file by `backend/tools/make_test_report.py`. Nothing is marked passed by hand.
+Generated 14 December 2026, 00.09 UTC from a real run of the complete suite on the branch `main`, version 0.12.9. Every status below is read from the pytest result file by `backend/tools/make_test_report.py`. Nothing is marked passed by hand.
 
 ## 1. Summary
 
 | Measure | Count |
 |---|---|
-| Automated tests collected | 1242 |
-| Passed | 1241 |
+| Automated tests collected | 1244 |
+| Passed | 1243 |
 | Failed | 0 |
 | Blocked, automated but skipped | 1 |
 | Blocked, could not be run at all | 9 |
-| Run time | 454 seconds |
+| Run time | 468 seconds |
 
 ## 2. Result by suite
 
@@ -32,13 +32,13 @@ Generated 13 December 2026, 23.33 UTC from a real run of the complete suite on t
 | `test_reference_pyjhora.py` | 4 | 4 | 0 | 0 |
 | `test_refinement.py` | 99 | 99 | 0 | 0 |
 | `test_regression_api.py` | 91 | 91 | 0 | 0 |
-| `test_regression_browser.py` | 179 | 179 | 0 | 0 |
+| `test_regression_browser.py` | 181 | 181 | 0 | 0 |
 | `test_sources.py` | 12 | 12 | 0 | 0 |
 | `test_time_resolution.py` | 12 | 12 | 0 | 0 |
 | `test_vargas.py` | 70 | 70 | 0 | 0 |
 | `test_web_interface.py` | 4 | 4 | 0 | 0 |
 | `test_zodiac_boundaries.py` | 261 | 261 | 0 | 0 |
-| Total | 1242 | 1241 | 0 | 1 |
+| Total | 1244 | 1243 | 0 | 1 |
 
 ## 3. Named tests, one by one
 
@@ -718,8 +718,10 @@ The invented birth used throughout is 15 January 1990, 06.30, Bengaluru, unless 
 | FAQ 006 | The whole section opens and closes by click and keyboard (desktop) | As expected | Pass | `tests/test_regression_browser.py::test_FAQ_006_the_whole_section_opens_and_closes_by_click_and_keyboard[desktop]` |
 | FAQ 006 | The whole section opens and closes by click and keyboard (w390) | As expected | Pass | `tests/test_regression_browser.py::test_FAQ_006_the_whole_section_opens_and_closes_by_click_and_keyboard[w390]` |
 | FAQ 007 | An open section stays open when the page redraws and stills under reduced motion | As expected | Pass | `tests/test_regression_browser.py::test_FAQ_007_an_open_section_stays_open_when_the_page_redraws_and_stills_under_reduced_motion` |
-| FAQ 008 | Scope of yogas and doshas is stated once in the faq and once under the yogas (desktop) | As expected | Pass | `tests/test_regression_browser.py::test_FAQ_008_scope_of_yogas_and_doshas_is_stated_once_in_the_faq_and_once_under_the_yogas[desktop]` |
-| FAQ 008 | Scope of yogas and doshas is stated once in the faq and once under the yogas (w390) | As expected | Pass | `tests/test_regression_browser.py::test_FAQ_008_scope_of_yogas_and_doshas_is_stated_once_in_the_faq_and_once_under_the_yogas[w390]` |
+| FAQ 008 | Scope of yogas and doshas is stated in the faq and once under the yogas (desktop) | As expected | Pass | `tests/test_regression_browser.py::test_FAQ_008_scope_of_yogas_and_doshas_is_stated_in_the_faq_and_once_under_the_yogas[desktop]` |
+| FAQ 008 | Scope of yogas and doshas is stated in the faq and once under the yogas (w390) | As expected | Pass | `tests/test_regression_browser.py::test_FAQ_008_scope_of_yogas_and_doshas_is_stated_in_the_faq_and_once_under_the_yogas[w390]` |
+| FAQ 009 | Question rows use chevrons a tint when open and one open at a time (desktop) | As expected | Pass | `tests/test_regression_browser.py::test_FAQ_009_question_rows_use_chevrons_a_tint_when_open_and_one_open_at_a_time[desktop]` |
+| FAQ 009 | Question rows use chevrons a tint when open and one open at a time (w390) | As expected | Pass | `tests/test_regression_browser.py::test_FAQ_009_question_rows_use_chevrons_a_tint_when_open_and_one_open_at_a_time[w390]` |
 
 ### Life areas. Three part reading and weighed label
 
