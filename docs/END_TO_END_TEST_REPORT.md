@@ -1,17 +1,17 @@
 # End to end test report
 
-Generated 14 December 2026, 00.09 UTC from a real run of the complete suite on the branch `main`, version 0.12.9. Every status below is read from the pytest result file by `backend/tools/make_test_report.py`. Nothing is marked passed by hand.
+Generated 14 December 2026, 00.45 UTC from a real run of the complete suite on the branch `main`, version 0.12.9. Every status below is read from the pytest result file by `backend/tools/make_test_report.py`. Nothing is marked passed by hand.
 
 ## 1. Summary
 
 | Measure | Count |
 |---|---|
-| Automated tests collected | 1244 |
-| Passed | 1243 |
+| Automated tests collected | 1260 |
+| Passed | 1259 |
 | Failed | 0 |
 | Blocked, automated but skipped | 1 |
 | Blocked, could not be run at all | 9 |
-| Run time | 468 seconds |
+| Run time | 470 seconds |
 
 ## 2. Result by suite
 
@@ -35,10 +35,11 @@ Generated 14 December 2026, 00.09 UTC from a real run of the complete suite on t
 | `test_regression_browser.py` | 181 | 181 | 0 | 0 |
 | `test_sources.py` | 12 | 12 | 0 | 0 |
 | `test_time_resolution.py` | 12 | 12 | 0 | 0 |
+| `test_twins.py` | 16 | 16 | 0 | 0 |
 | `test_vargas.py` | 70 | 70 | 0 | 0 |
 | `test_web_interface.py` | 4 | 4 | 0 | 0 |
 | `test_zodiac_boundaries.py` | 261 | 261 | 0 | 0 |
-| Total | 1244 | 1243 | 0 | 1 |
+| Total | 1260 | 1259 | 0 | 1 |
 
 ## 3. Named tests, one by one
 
@@ -722,6 +723,27 @@ The invented birth used throughout is 15 January 1990, 06.30, Bengaluru, unless 
 | FAQ 008 | Scope of yogas and doshas is stated in the faq and once under the yogas (w390) | As expected | Pass | `tests/test_regression_browser.py::test_FAQ_008_scope_of_yogas_and_doshas_is_stated_in_the_faq_and_once_under_the_yogas[w390]` |
 | FAQ 009 | Question rows use chevrons a tint when open and one open at a time (desktop) | As expected | Pass | `tests/test_regression_browser.py::test_FAQ_009_question_rows_use_chevrons_a_tint_when_open_and_one_open_at_a_time[desktop]` |
 | FAQ 009 | Question rows use chevrons a tint when open and one open at a time (w390) | As expected | Pass | `tests/test_regression_browser.py::test_FAQ_009_question_rows_use_chevrons_a_tint_when_open_and_one_open_at_a_time[w390]` |
+
+### Twin births minutes or one second apart
+
+| Test ID | Description and expected result | Actual result | Status | Evidence |
+|---|---|---|---|---|
+| TWIN 001 | Every pass or fail check passes (Bengaluru) | As expected | Pass | `tests/test_twins.py::test_TWIN_001_every_pass_or_fail_check_passes[Bengaluru]` |
+| TWIN 001 | Every pass or fail check passes (New York) | As expected | Pass | `tests/test_twins.py::test_TWIN_001_every_pass_or_fail_check_passes[New York]` |
+| TWIN 002 | Twins minutes apart share planet signs and differ only by exact motion (Bengaluru) | As expected | Pass | `tests/test_twins.py::test_TWIN_002_twins_minutes_apart_share_planet_signs_and_differ_only_by_exact_motion[Bengaluru]` |
+| TWIN 002 | Twins minutes apart share planet signs and differ only by exact motion (New York) | As expected | Pass | `tests/test_twins.py::test_TWIN_002_twins_minutes_apart_share_planet_signs_and_differ_only_by_exact_motion[New York]` |
+| TWIN 003 | Divisional lagnas move with the clock and planets do not invent changes (Bengaluru) | As expected | Pass | `tests/test_twins.py::test_TWIN_003_divisional_lagnas_move_with_the_clock_and_planets_do_not_invent_changes[Bengaluru]` |
+| TWIN 003 | Divisional lagnas move with the clock and planets do not invent changes (New York) | As expected | Pass | `tests/test_twins.py::test_TWIN_003_divisional_lagnas_move_with_the_clock_and_planets_do_not_invent_changes[New York]` |
+| TWIN 004 | Dasha dates shift by the balance and never reorder (Bengaluru) | As expected | Pass | `tests/test_twins.py::test_TWIN_004_dasha_dates_shift_by_the_balance_and_never_reorder[Bengaluru]` |
+| TWIN 004 | Dasha dates shift by the balance and never reorder (New York) | As expected | Pass | `tests/test_twins.py::test_TWIN_004_dasha_dates_shift_by_the_balance_and_never_reorder[New York]` |
+| TWIN 005 | Readings differ only where a calculated factor differs (Bengaluru) | As expected | Pass | `tests/test_twins.py::test_TWIN_005_readings_differ_only_where_a_calculated_factor_differs[Bengaluru]` |
+| TWIN 005 | Readings differ only where a calculated factor differs (New York) | As expected | Pass | `tests/test_twins.py::test_TWIN_005_readings_differ_only_where_a_calculated_factor_differs[New York]` |
+| TWIN 006 | Boundary twins one second apart change exactly what the boundary governs (Bengaluru) | As expected | Pass | `tests/test_twins.py::test_TWIN_006_boundary_twins_one_second_apart_change_exactly_what_the_boundary_governs[Bengaluru]` |
+| TWIN 006 | Boundary twins one second apart change exactly what the boundary governs (New York) | As expected | Pass | `tests/test_twins.py::test_TWIN_006_boundary_twins_one_second_apart_change_exactly_what_the_boundary_governs[New York]` |
+| TWIN 007 | Independent reference agrees within the known position convention (Bengaluru) | As expected | Pass | `tests/test_twins.py::test_TWIN_007_independent_reference_agrees_within_the_known_position_convention[Bengaluru]` |
+| TWIN 007 | Independent reference agrees within the known position convention (New York) | As expected | Pass | `tests/test_twins.py::test_TWIN_007_independent_reference_agrees_within_the_known_position_convention[New York]` |
+| TWIN 008 | The jagannatha hora sheet round trips and classifies differences | As expected | Pass | `tests/test_twins.py::test_TWIN_008_the_jagannatha_hora_sheet_round_trips_and_classifies_differences` |
+| TWIN 009 | Other dates and places can be supplied | As expected | Pass | `tests/test_twins.py::test_TWIN_009_other_dates_and_places_can_be_supplied` |
 
 ### Life areas. Three part reading and weighed label
 
