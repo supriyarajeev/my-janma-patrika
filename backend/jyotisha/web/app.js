@@ -2163,7 +2163,26 @@
     });
   }
   function bullets(items, id) { return el("ul", { class: "small method-list", id: id || null }, items.map(function (t) { return el("li", { text: t }); })); }
-  function msec(id, title, children) { return el("section", { class: "card method-section", id: id }, el("h3", { text: title }), children.map(function (t) { return typeof t === "string" ? el("p", { class: "small", text: t }) : t; })); }
+/* A methodology section is a heading, plain paragraphs, and white specification cards for the technical lists. Paragraphs stay outside the cards. */
+  function spec(children) { return el("div", { class: "card spec-card" }, children); }
+  function msec(id, title, children) {
+    return el("section", { class: "method-section", id: id, "aria-labelledby": id + "-title" }, el("h3", { id: id + "-title", tabindex: "-1", text: title }), children.map(function (t) {
+      if (typeof t === "string") return el("p", { class: "small", text: t });
+      return t && t.classList && t.classList.contains("convention-list") ? spec([t]) : t;
+    }));
+  }
+  var METHOD_NAV = [["method-astronomy", "Astronomy"], ["method-birth-time", "Birth time"], ["method-framework", "Framework"], ["method-readings", "Readings"],
+    ["method-divisional", "Divisional charts"], ["method-checks", "Validation"], ["method-sources", "Sources"], ["method-reading", "What a reading is"]];
+  function methodNav() {
+    return el("nav", { class: "method-nav no-print", id: "method-nav", "aria-label": "Methodology sections" }, el("ul", null, METHOD_NAV.map(function (n) {
+      return el("li", null, el("button", { type: "button", "data-target": n[0], text: n[1], onclick: function () {
+        var sec = document.getElementById(n[0]), head = document.getElementById(n[0] + "-title");
+        if (!sec) return;
+        sec.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+        if (head) head.focus({ preventScroll: true });
+      } }));
+    })));
+  }
 
   function viewMethod() {
     var detail = el("div", { id: "sources-method" }, el("p", { class: "muted small", text: "Loading the source register" }));
@@ -2174,6 +2193,7 @@
         el("p", { text: "My Janma Patrika calculates a Vedic birth chart with the Swiss Ephemeris in the sidereal zodiac, using the Lahiri (Chitrapaksha) ayanamsha by default. It follows the Parashari framework, with whole sign houses and Vimshottari Dasha, and calculates 13 charts, D1 and 12 divisional charts." }),
         el("p", { id: "method-value", text: "My Janma Patrika brings together planetary placements, Nakshatra, Dasha periods, divisional charts and structured interpretations across major areas of life in one detailed birth-chart report." }),
         el("p", { class: "muted", text: "The methodology is documented here in full, so that every calculation and convention can be examined independently and any chart can be reproduced and compared." })),
+      methodNav(),
 
       msec("method-astronomy", "Astronomical calculations", [el("ul", { class: "convention-list" },
         convRow("Ephemeris", "Swiss Ephemeris, JPL based data files"),
@@ -2220,15 +2240,15 @@
         "All 13 charts are calculated in full and displayed with the method used for each, so they can be studied directly or taken to an astrologer.",
         "The interpretation is primarily based on the D1 birth chart, including the Lagna, houses, planetary placements, house lords and applicable yoga combinations. Divisional charts provide an additional check through planetary sign dignity in the relevant division. The current interpretation engine does not perform a complete independent reading of each divisional chart using its own Lagna, houses and house lords.",
         "A divisional chart is a finer cut of the same sky, each one traditionally linked with one part of life. The readings draw on them as follows.",
-        el("ul", { class: "small method-list", id: "method-divisional-scope" },
+        spec([el("ul", { class: "small method-list", id: "method-divisional-scope" },
           el("li", { text: "Sign dignity in the linked chart. For each area, whether the planet that governs it is strong or weak by sign in the divisional chart linked with that area, for example the Dasamsa (D10) for career." }),
           el("li", { text: "Navamsa and Vargottama. Navamsa (D9) dignity, and Vargottama, where a planet holds the same sign in D1 and D9, in selected assessments." }),
           el("li", { text: "Outside the current readings. Divisional Lagnas, divisional houses, divisional house lords and aspects within a divisional chart." }),
-          el("li", { text: "Dasha levels. The readings interpret the Mahadasha and Antardasha. The Pratyantardasha, the third level, is calculated and displayed, and its lord is named in the timing evidence of each area. It has no reading of its own." })),
+          el("li", { text: "Dasha levels. The readings interpret the Mahadasha and Antardasha. The Pratyantardasha, the third level, is calculated and displayed, and its lord is named in the timing evidence of each area. It has no reading of its own." }))]),
         "This is a deliberate choice. A planet's sign in a divisional chart changes slowly, over hours or days for most planets, so it suits a chart cast from a time known to the minute. A divisional Lagna changes within minutes."]),
 
       msec("method-checks", "Calculation validation", [
-        el("h4", { text: "1. Internal testing" }),
+        spec([el("h4", { text: "1. Internal testing" }),
         el("p", { class: "small", id: "method-internal-note", text: "These are the project's own checks. They confirm that the software is consistent and behaves as documented. They are not independent validation." }),
         bullets(["Every boundary of sign, Nakshatra, Pada and division is tested just before, exactly at and just after.",
           "Births minutes apart, and one second apart, are compared to confirm that a placement changes only when its own boundary is crossed.",
@@ -2243,7 +2263,7 @@
         bullets(["PyJHora. Signs, Nakshatras, divisional charts and Dasha dates across many random births. PyJHora shares the Swiss Ephemeris for raw astronomical positions, so this comparison tests the chart logic and not the astronomy."]),
         el("h4", { text: "4. Comparisons pending" }),
         el("ul", { class: "small method-list", id: "method-outstanding" },
-          el("li", { text: "Jagannatha Hora." }), el("li", { text: "Parashara's Light." })),
+          el("li", { text: "Jagannatha Hora." }), el("li", { text: "Parashara's Light." }))]),
         "These checks cover astronomy and arithmetic. Interpretation is a separate matter, covered in the next section.",
         disclose("Detailed validation register", false, [detail], "method-register")]),
 

@@ -753,3 +753,32 @@ form.card .btn[type="submit"].busy[disabled] { background: var(--indigo); border
 .method-list li { margin-bottom: .3rem; }
 .method-section .disclose { margin-top: .8rem; }
 #method-overview p { max-width: 62ch; }
+
+/* ---------- Methodology layout refinements (0.13.3). Same identity, wider column, specification cards, section links ---------- */
+#methodology { max-width: 848px; }
+#methodology.stack > * + * { margin-top: 0; }
+#methodology > .method-section { margin-top: 2.75rem; scroll-margin-top: 5.5rem; }
+#methodology > .method-nav { margin-top: 1.5rem; }
+#methodology > .btn, #methodology > button { margin-top: 2.5rem; }
+.method-section > h3 { margin: 0 0 .7rem; outline: none; }
+.method-section > p { margin: 0 0 .7rem; max-width: 44rem; }
+.method-section > .method-list { max-width: 44rem; }
+.method-section > .spec-card { margin: .2rem 0 .9rem; box-shadow: none; padding: .35rem clamp(.9rem, 2vw, 1.25rem); }
+.method-section > .spec-card:has(h4), .method-section > .spec-card:has(.method-list) { padding-top: .9rem; padding-bottom: .5rem; }
+.method-section .spec-card .method-list { margin-bottom: .5rem; }
+#methodology .convention-list li { display: grid; grid-template-columns: minmax(8.5rem, 13rem) minmax(0, 1fr); gap: .25rem 1.5rem; align-items: baseline; padding: .6rem 0; }
+#methodology .convention-list li span:last-child { text-align: left; line-height: 1.45; }
+#methodology .disclose .convention-list li { grid-template-columns: minmax(8.5rem, 15rem) minmax(0, 1fr); }
+#methodology .disclose .convention-list li span:last-child { font-weight: 500; }
+.method-nav ul { list-style: none; display: flex; flex-wrap: wrap; gap: .4rem .5rem; margin: 0; padding: .7rem 0; border-top: 1px solid var(--stone); border-bottom: 1px solid var(--stone); }
+.method-nav button { background: none; border: 1px solid var(--stone); border-radius: 999px; padding: .32rem .8rem; min-height: 34px; font: inherit; font-size: .86rem; color: var(--indigo); cursor: pointer; white-space: nowrap; }
+.method-nav button:hover { border-color: var(--jade); color: var(--jade); }
+.method-nav button:focus-visible { outline: 2px solid var(--jade); outline-offset: 2px; }
+@media (max-width: 640px) {
+  #methodology > .method-section { margin-top: 2.2rem; }
+  #methodology .convention-list li, #methodology .disclose .convention-list li { grid-template-columns: 1fr; gap: .1rem; padding: .65rem 0; }
+  #methodology .convention-list li span:first-child { font-size: .84rem; }
+  .method-nav ul { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; padding-right: .5rem; }
+  .method-nav ul::-webkit-scrollbar { display: none; }
+  .method-nav button { min-height: 40px; }
+}

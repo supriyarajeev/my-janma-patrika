@@ -2410,7 +2410,7 @@ def test_AUD_001_methodology_reads_as_documentation_and_states_scope_and_pending
     assert dt.count("primarily based on the D1") == 1 and len(re.findall(r"\bprimar", dt, re.I)) == 1 and len(re.findall(r"secondary", dt, re.I)) == 0   # said once
     assert div.locator("p").count() == 4
     checks = page.locator("#method-checks")
-    assert [t.strip() for t in checks.locator(":scope > h4").all_inner_texts()] == ["1. Internal testing", "2. External astronomical comparisons",
+    assert [t.strip() for t in checks.locator(".spec-card > h4").all_inner_texts()] == ["1. Internal testing", "2. External astronomical comparisons",
                                                                                      "3. Independent Jyotisha software", "4. Comparisons pending"]
     ct = checks.inner_text()
     for done in ("Every boundary of sign, Nakshatra, Pada and division", "recalculated by separate code", "NASA JPL Horizons", "PyJHora", "Historical time zone rules"):
@@ -2429,6 +2429,42 @@ def test_AUD_001_methodology_reads_as_documentation_and_states_scope_and_pending
     assert page.evaluate(NO_SIDEWAYS) and page.errors == []
     page.get_by_role("button", name="Back").click()
     assert page.locator("#explore").count() == 1 or page.locator("main").count() == 1
+    ctx.close()
+
+
+@pytest.mark.parametrize("size", ["desktop", "tablet", "w390", "w320"])
+def test_AUD_006_methodology_layout_has_specification_cards_plain_paragraphs_even_spacing_and_section_links(live_server, browser, size):
+    ctx, page = _page(browser, size)
+    _method(page, live_server)
+    m = page.locator("#methodology")
+    wide = SIZES[size][0] > 900
+    assert (820 <= m.bounding_box()["width"] <= 870) if wide else m.bounding_box()["width"] <= SIZES[size][0]      # 720 before, now about 130 px wider on desktop
+    assert m.locator(".card").count() == 4 and m.locator(".spec-card").count() == 4                                  # two specification tables, the divisional scope, the validation groups
+    assert m.locator(".card p").count() == 1                                                                         # paragraphs sit outside the cards, bar the one line that labels internal testing
+    assert m.locator("section.method-section > p").count() >= 15
+    card = m.locator(".spec-card").first
+    assert card.evaluate("e => getComputedStyle(e).backgroundColor") == "rgb(255, 255, 255)" and card.evaluate("e => getComputedStyle(e).boxShadow") == "none"
+    assert card.evaluate("e => getComputedStyle(e).borderTopWidth") == "1px"
+    gaps = page.evaluate("[...document.querySelectorAll('#methodology > .method-section')].map((e, i, a) => i ? Math.round(e.getBoundingClientRect().top - a[i - 1].getBoundingClientRect().bottom) : null).slice(1)")
+    assert len(gaps) == 7 and len(set(gaps)) == 1 and 30 <= gaps[0] <= 48                                            # one spacing between every pair of sections
+    rows = page.evaluate("[...document.querySelectorAll('#method-astronomy .convention-list li')].map(li => { const a = li.children[0].getBoundingClientRect(), b = li.children[1].getBoundingClientRect(); return [a.width, b.width, a.left, b.left, a.top, b.top]; })")
+    if SIZES[size][0] > 640:
+        assert all(r[0] >= 136 and r[1] >= 2 * r[0] and abs(r[4] - r[5]) < 6 for r in rows) and len({round(r[3]) for r in rows}) == 1     # labels have room, values share one left edge
+    else:
+        assert all(abs(r[2] - r[3]) < 1 and r[5] > r[4] + 10 for r in rows)                                          # on a phone the value sits under its label
+    assert all(page.evaluate("[...document.querySelectorAll('#methodology .convention-list li span:last-child')].map(e => getComputedStyle(e).textAlign)")[i] in ("left", "start") for i in range(3))
+    assert page.locator("#methodology h3").first.evaluate("e => getComputedStyle(e).fontFamily") == page.locator("#methodology h2").evaluate("e => getComputedStyle(e).fontFamily")
+    assert page.locator("#methodology h3").first.evaluate("e => getComputedStyle(e).fontFamily") != page.locator("#method-astronomy p").first.evaluate("e => getComputedStyle(e).fontFamily")
+    nav = page.locator("#method-nav")
+    assert [t.strip() for t in nav.locator("button").all_inner_texts()] == ["Astronomy", "Birth time", "Framework", "Readings", "Divisional charts", "Validation", "Sources", "What a reading is"]
+    sw, cw = nav.locator("ul").evaluate("e => [e.scrollWidth, e.clientWidth]")
+    assert (sw > cw and nav.bounding_box()["height"] <= 70) if SIZES[size][0] <= 640 else sw <= cw + 1               # one swipeable row on a phone, wrapped on wider screens
+    nav.locator('button[data-target="method-checks"]').scroll_into_view_if_needed()
+    nav.locator('button[data-target="method-checks"]').click()
+    _until(page, lambda: 0 <= page.locator("#method-checks").bounding_box()["y"] <= 140)                             # the section comes to the top, clear of the header
+    assert page.evaluate("document.activeElement.id") == "method-checks-title"
+    assert page.evaluate("location.hash") in ("#method", "#/method", "") or "method" in page.evaluate("location.hash")      # still the methodology page
+    assert page.evaluate(NO_SIDEWAYS) and page.errors == []
     ctx.close()
 
 
