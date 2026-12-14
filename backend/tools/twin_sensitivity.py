@@ -58,6 +58,17 @@ DATASETS = [
     Dataset("Bengaluru, fixed offset", date(1990, 1, 15), 12.9716, 77.5946, "Bengaluru", DEFAULT_TIMES, "India Standard Time, no daylight saving"),
     Dataset("New York, daylight saving in force", date(1985, 7, 10), 40.7128, -74.0060, "New York", DEFAULT_TIMES, "Eastern Daylight Time, UTC minus 4"),
 ]
+# A wider spread of latitude, longitude, zone rule and era. All invented. Used by the expanded validation and the regular suite.
+EXTENDED = DATASETS + [
+    Dataset("Reykjavik, high northern latitude", date(1978, 11, 3), 64.1466, -21.9426, "Reykjavik", DEFAULT_TIMES, "64 degrees north, where the Lagna moves unevenly"),
+    Dataset("Sydney, southern hemisphere summer time", date(2003, 12, 21), -33.8688, 151.2093, "Sydney", DEFAULT_TIMES, "UTC plus 11 with daylight saving"),
+    Dataset("Kathmandu, quarter hour zone", date(1992, 8, 8), 27.7172, 85.3240, "Kathmandu", DEFAULT_TIMES, "UTC plus 5 hours 45 minutes"),
+    Dataset("Kolkata, wartime clock", date(1943, 6, 15), 22.5726, 88.3639, "Kolkata", DEFAULT_TIMES, "India on advanced wartime time"),
+    Dataset("London, double summer time", date(1944, 6, 6), 51.5074, -0.1278, "London", DEFAULT_TIMES, "British double summer time, UTC plus 2"),
+    Dataset("Quito, on the equator", date(2010, 3, 20), -0.1807, -78.4678, "Quito", DEFAULT_TIMES, "latitude zero, at an equinox"),
+    Dataset("Sao Paulo, southern summer time", date(1999, 2, 14), -23.5505, -46.6333, "Sao Paulo", DEFAULT_TIMES, "Brazilian summer time then in force"),
+    Dataset("Tokyo, occupation era summer time", date(1950, 5, 10), 35.6762, 139.6503, "Tokyo", DEFAULT_TIMES, "Japan observed summer time from 1948 to 1951"),
+]
 
 
 # ---------------------------------------------------------------- capture
@@ -112,6 +123,9 @@ def snapshot(ds: Dataset, t: time) -> dict:
                               for k in ("mahadasha", "antardasha", "pratyantardasha")}},
         "analysis": bundle["analysis"],
         "categorical": json.dumps(_categorical(bundle["analysis"]), sort_keys=True),
+        # What a reading may branch on. The Navamsa sign of the Lagna is left out on purpose. It is displayed, and only its Vargottama flag is read.
+        # If a reading ever changed with it alone, test T10 would fail and show that it had come into use.
+        "reading_inputs": json.dumps(_categorical({**bundle["analysis"], "lagna": {k: v for k, v in bundle["analysis"]["lagna"].items() if k != "navamsa_sign"}}), sort_keys=True),
         "rules": sorted(r["rule_id"] for r in bundle["rules"]),
         "yoga_status": {y["rule_id"]: y["status"] for y in bundle["yogas"]},
         "yoga_reading": {y["rule_id"]: {"tier": y["tier"], "expression": y["expression"], "status": y["status"],
@@ -190,6 +204,13 @@ def _masked(s: str) -> str:
     return MASK.sub("#", s)
 
 
+def _undated(s: str) -> str:
+    """The text with every sentence that states a date or a degree taken out. Two readings equal after this differ only in dated statements,
+    for example an upcoming period that falls inside the look ahead window for one twin and just outside it for the other."""
+    parts = re.split(r"(?<=[.!?])\s+|\"\s*,\s*\"|\s\|\s", s)
+    return re.sub(r"[^A-Za-z0-9]+", " ", " ".join(x for x in parts if not MASK.search(x))).strip()
+
+
 def compare(a: dict, b: dict) -> dict:
     """a is the first twin, b a later one. Returns unchanged and changed factors with the exact differences."""
     out = {"minutes": (_dt(b["utc"]) - _dt(a["utc"])).total_seconds() / 60, "unchanged": [], "changed": [], "degrees": {}, "vargas": {},
@@ -223,18 +244,29 @@ def compare(a: dict, b: dict) -> dict:
         tier = (ra and (ra["tier"], ra["expression"]), rb and (rb["tier"], rb["expression"]))
         if x != y or tier[0] != tier[1]:
             out["yogas"].append({"rule": rid, "status": (x, y), "tier": tier})
-    same_inputs = a["categorical"] == b["categorical"] and a["vargas"] == b["vargas"] and da["running"] == db["running"] and a["yoga_status"] == b["yoga_status"]
+    planet_vargas = lambda s: {n: {p: v[p] for p in POINTS} for n, v in s["vargas"].items()}      # noqa: E731. Divisional Lagnas are not inputs to a reading
+    general = []
+    if a["reading_inputs"] != b["reading_inputs"]:
+        general.append("a D1 chart condition changed (sign, house, lordship, dignity, aspect, conjunction or combustion)")
+    if planet_vargas(a) != planet_vargas(b):
+        general.append("a planet changed sign in a divisional chart")
+    if da["running"]["mahadasha"] != db["running"]["mahadasha"] or da["running"]["antardasha"] != db["running"]["antardasha"]:
+        general.append(f"the period running on the reference date differs, {da['running']['mahadasha']} {da['running']['antardasha']} against {db['running']['mahadasha']} {db['running']['antardasha']}, because the Dasha dates shifted")
+    if a["yoga_status"] != b["yoga_status"]:
+        general.append("a yoga changed")
+    same_inputs = not general
     out["same_inputs"] = same_inputs
+    out["general_cause"] = general
 
     def text_diff(kind, key, x, y, facts_a=None, facts_b=None):
         if x == y:
             return
-        only_numbers = _masked(x) == _masked(y)
+        only_numbers = _masked(x) == _masked(y) or _undated(x) == _undated(y)
         cause = []
         if facts_a is not None:
             fa, fb = {_masked(f) for f in facts_a}, {_masked(f) for f in facts_b}
             cause = sorted(fb - fa)[:3] + [f"no longer. {f}" for f in sorted(fa - fb)[:2]]
-        out["interpretation"].append({"kind": kind, "key": key, "only_numbers": only_numbers, "cause": cause})
+        out["interpretation"].append({"kind": kind, "key": key, "only_numbers": only_numbers, "cause": cause or ([] if only_numbers else general)})
 
     for k in a["areas"]:
         ta, tb = a["areas"][k], b["areas"][k]
@@ -273,7 +305,8 @@ def checks(ds: Dataset, snaps: list, diffs: list) -> list:
                 worst, who = err, f"{p} at {s['time']}"
     add("T03", "Each planet moves by its own speed times the time gap, with no jump", worst < 0.5, f"largest departure {worst:.4f} arcsec ({who})")
     rates = [d["degrees"]["Lagna"] / d["minutes"] for d in diffs]
-    add("T04", "The Lagna advances steadily between twins", all(0.05 < r < 1.0 for r in rates) and all(d["degrees"]["Lagna"] > 0 for d in diffs),
+    # The rate depends on latitude and on the sign rising. Near the Arctic Circle it can pass 2 degrees a minute, so only direction and a wide bound are tested.
+    add("T04", "The Lagna always advances between twins", all(0.03 < r < 8.0 for r in rates) and all(d["degrees"]["Lagna"] > 0 for d in diffs),
         "degrees per minute " + ", ".join(f"{r:.4f}" for r in rates))
     bad = []
     for s in snaps:
@@ -356,13 +389,19 @@ def _lon(ds: Dataset, seconds: int, point: str) -> float:
 
 
 def find_crossing(ds: Dataset, point: str, n: int, start_s: int, limit_s: int, step_s: int):
-    """The first whole second after start at which the point enters a new 1/n division of a sign. Returns the second before and the second after."""
+    """The first whole second after start at which the point enters a new 1/n division of a sign. Returns the second before and the second after.
+    For a divisional chart the crossing wanted is one inside a sign, so that the divisional change is seen on its own. A crossing that is also a
+    sign change is passed over and the search goes on from there."""
     base = division(_lon(ds, start_s, point), n)
     lo, hi = start_s, None
     s = start_s
     while s < start_s + limit_s:
         s += step_s
-        if division(_lon(ds, s, point), n) != base:
+        now = division(_lon(ds, s, point), n)
+        if now != base:
+            if n > 1 and now[0] != base[0]:
+                base, lo = now, s
+                continue
             hi = s
             break
         lo = s
@@ -402,7 +441,7 @@ def boundary_cases(ds: Dataset) -> list:
         width = Fraction(30, n) if label != "Moon Nakshatra" else NAK
         edge = float((Fraction(lb) // width) * width)
         ok, why = True, []
-        if not (la < edge <= lb):
+        if not (0 < (edge - la) % 360 < 0.01 and 0 <= (lb - edge) % 360 < 0.01):          # taken round the circle, so 359.99 to 0.00 is a crossing of 0
             ok, why = False, why + ["the two longitudes do not straddle the boundary"]
         if label == "Lagna sign":
             exp = a["lagna"]["rashi_number"] % 12 + 1
@@ -423,8 +462,14 @@ def boundary_cases(ds: Dataset) -> list:
             ok &= a["planets"]["Moon"]["nakshatra"] != b["planets"]["Moon"]["nakshatra"] and b["planets"]["Moon"]["pada"] == 1
             why.append(f"{a['planets']['Moon']['nakshatra']} to {b['planets']['Moon']['nakshatra']}, starting Dasha {a['dasha']['lord']} to {b['dasha']['lord']}, "
                        f"balance {a['dasha']['fraction']:.6f} to {b['dasha']['fraction']:.6f}")
+        yoga_changes = [y["rule"] for y in d["yogas"] if y["status"][0] != y["status"][1]]
+        if yoga_changes and a["categorical"] == b["categorical"]:
+            ok, why = False, why + ["a yoga changed although no chart condition changed"]
+        if [i for i in d["interpretation"] if not i["only_numbers"]] and d["same_inputs"]:
+            ok, why = False, why + ["a reading was reworded although no chart factor changed"]
         out.append({"label": label, "found": True, "before": ta.isoformat(), "after": tb.isoformat(), "boundary": edge, "lon_before": la, "lon_after": lb,
                     "pass": bool(ok), "detail": "; ".join(why), "changed": len(d["changed"]), "varga_lagnas": [n2 for n2, v in d["vargas"].items() if v["lagna"]],
+                    "yoga_changes": yoga_changes,
                     "interpretation_changes": len([i for i in d["interpretation"] if not i["only_numbers"]])})
     return out
 
@@ -497,8 +542,12 @@ def pyjhora_compare(ds: Dataset, snaps: list):
 JHORA_FIELDS = ["twin_time_local", "item", "application_value", "application_degrees", "jhora_value", "notes"]
 
 
-def write_jhora_sheet(ds: Dataset, snaps: list, path: Path):
-    """A sheet to fill in from Jagannatha Hora, one row per comparable value. The settings to select in Jagannatha Hora are in the first rows."""
+CORE_VARGAS = (9, 10, 12, 30, 60)
+
+
+def write_jhora_sheet(ds: Dataset, snaps: list, path: Path, core: bool = False):
+    """A sheet to fill in from Jagannatha Hora, one row per comparable value. The settings to select in Jagannatha Hora are in the first rows.
+    The core sheet keeps to D1, Rashi, Nakshatra and Pada, five divisional charts, the balance and three levels of Dasha, so it can be typed by hand."""
     s0 = snaps[0]["settings"]
     with path.open("w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
@@ -507,21 +556,29 @@ def write_jhora_sheet(ds: Dataset, snaps: list, path: Path):
         w.writerow(["# Time zone", s0["timezone_id"], "UTC offset", s0["utc_offset"], "Daylight saving in force", s0["dst_in_effect"]])
         w.writerow(["# Set in Jagannatha Hora", "Ayanamsa Lahiri (Chitrapaksha)", "Nodes " + s0["node_type"], "Rasi chart houses by whole sign",
                     "Vimshottari year 365.25 days", "Divisional charts by the traditional Parasara methods, Hora by the Parasara Sun and Moon method"])
-        w.writerow(["# Note", "The application reports apparent positions. If Jagannatha Hora is set to true positions, expect a constant difference of up to about 35 arcseconds."])
+        w.writerow(["# Note", "The application reports apparent positions. If Jagannatha Hora is set to true positions, expect a constant difference of up to about 55 arcseconds."])
         w.writerow(JHORA_FIELDS)
         for s in snaps:
             pts = {"Lagna": s["lagna"]["longitude"], **{p: s["planets"][p]["longitude"] for p in POINTS}}
             for name, lon in pts.items():
                 w.writerow([s["time"], f"{name} longitude", f"{SIGNS[ind_sign(lon)]} {_dms(lon % 30)}", f"{lon:.9f}", "", ""])
-            w.writerow([s["time"], "Moon Nakshatra and Pada", f"{s['planets']['Moon']['nakshatra']} {s['planets']['Moon']['pada']}", "", "", ""])
+            for name in ["Lagna"] + POINTS:
+                src = s["lagna"] if name == "Lagna" else s["planets"][name]
+                w.writerow([s["time"], f"{name} Nakshatra and Pada", f"{src['nakshatra']} {src['pada']}", "", "", ""])
             for n in sorted(s["vargas"]):
-                if n == 1:
+                if n == 1 or (core and n not in CORE_VARGAS):
                     continue
                 for name in ["Lagna"] + POINTS:
                     w.writerow([s["time"], f"D{n} {name}", SIGNS[s["vargas"][n][name] - 1], "", "", ""])
             w.writerow([s["time"], "Vimshottari balance at birth", f"{s['dasha']['lord']} {s['dasha']['balance_days'] / s['dasha']['year_days']:.6f} years", f"{s['dasha']['balance_days']:.6f} days", "", ""])
             for lord, start, end in s["dasha"]["md"][:9]:
                 w.writerow([s["time"], f"Mahadasha {lord} starts (UTC)", start, "", "", ""])
+            second = s["dasha"]["md"][1][0]                       # the first full Mahadasha after birth, with its nine Antardashas
+            for md, ad, start, end in [r for r in s["dasha"]["ad"] if r[0] == second][:9]:
+                w.writerow([s["time"], f"Antardasha {md} {ad} starts (UTC)", start, "", "", ""])
+            first_ad = next(r for r in s["dasha"]["ad"] if r[0] == second)[1]
+            for md, ad, pd, start, end in [r for r in s["dasha"]["pd"] if r[0] == second and r[1] == first_ad][:9]:
+                w.writerow([s["time"], f"Pratyantardasha {md} {ad} {pd} starts (UTC)", start, "", "", ""])
 
 
 def compare_jhora_sheet(path: Path) -> list:
@@ -553,6 +610,14 @@ def compare_jhora_sheet(path: Path) -> list:
             cls = "match" if abs(d) <= 1 else "rounding" if abs(d) <= 2 else "possible position setting (apparent or true)" if abs(d) <= 75 else \
                   "possible node setting" if item.startswith(("Rahu", "Ketu")) and abs(d) <= 2.5 * 3600 else "investigate"
             out.append((r[0], item, app, ref, f"{d:+.2f} arcsec. {cls}"))
+        elif "starts (UTC)" in item:
+            try:
+                d = (datetime.fromisoformat(ref.replace("Z", "+00:00") if "T" in ref else ref + "T00:00:00+00:00") - datetime.fromisoformat(app)).total_seconds() / 86400
+            except ValueError:
+                out.append((r[0], item, app, ref, "unreadable, enter as YYYY-MM-DDTHH:MM:SS+00:00 in UTC, or YYYY-MM-DD"))
+                continue
+            cls = "match" if abs(d) <= 0.01 else "match to the day" if abs(d) <= 1 and "T" not in ref else "possible Dasha year setting" if abs(d) <= 3 else "investigate"
+            out.append((r[0], item, app, ref, f"{d:+.3f} days. {cls}"))
         else:
             same = re.sub(r"\W+", "", app).lower() == re.sub(r"\W+", "", ref).lower()
             out.append((r[0], item, app, ref, "match" if same else "differs, investigate"))
@@ -564,11 +629,12 @@ def compare_jhora_sheet(path: Path) -> list:
 
 # ---------------------------------------------------------------- report
 
-def run(ds: Dataset, with_boundaries=True) -> dict:
+def run(ds: Dataset, with_boundaries=True, with_reference=True) -> dict:
     snaps = [snapshot(ds, t) for t in ds.times]
     diffs = [compare(snaps[0], s) for s in snaps[1:]]
     return {"dataset": ds, "snaps": snaps, "diffs": diffs, "checks": checks(ds, snaps, diffs),
-            "boundaries": boundary_cases(ds) if with_boundaries else [], "pyjhora": pyjhora_compare(ds, snaps)}
+            "boundaries": boundary_cases(ds) if with_boundaries else [],
+            "pyjhora": pyjhora_compare(ds, snaps) if with_reference else {"available": False}}
 
 
 def render(results: list) -> str:
@@ -620,14 +686,15 @@ def render(results: list) -> str:
         L += ["", "### G. Interpretation differences and their calculated causes", ""]
         n_text = len(snaps[0]["areas"]) + len(snaps[0]["yoga_reading"]) + len(snaps[0]["planet_text"]) + 2
         L += [f"Readings compared for each twin {n_text} (15 life areas, {len(snaps[0]['yoga_reading'])} yogas, 9 planets, the overview and the periods).", "",
-              "| Twin | Identical | Differ only in a printed date or degree | Differ in wording |", "|---|---|---|---|"]
+              "| Twin | Identical | Differ only in dated statements | Differ in wording |", "|---|---|---|---|"]
         worded = []
         for s, d in zip(snaps[1:], diffs):
             num = [i for i in d["interpretation"] if i["only_numbers"]]
             wrd = [i for i in d["interpretation"] if not i["only_numbers"]]
             L.append(f"| {s['time']} | {n_text - len(d['interpretation'])} | {len(num)} | {len(wrd)} |")
             worded += [(s["time"], i) for i in wrd]
-        L += ["", "A printed date differs because every Dasha date shifts, as section E shows. The sentences are otherwise the same."]
+        L += ["", "A dated statement differs because every Dasha date shifts, as section E shows. A date may change, or an upcoming period may fall inside the",
+              "look ahead window for one twin and just outside it for the other. Every sentence without a date is the same."]
         if worded:
             L += ["", "| Twin | Part | Item | Calculated cause |", "|---|---|---|---|"]
             L += [f"| {t} | {i['kind']} | {i['key']} | {'; '.join(i['cause']) or 'see the changed factors and divisional changes above'} |" for t, i in worded]
@@ -639,7 +706,8 @@ def render(results: list) -> str:
                     L.append(f"| {b['label']} | not on this day | | | | | not run | {b.get('why', 'no crossing in the search window')} |")
                     continue
                 L.append(f"| {b['label']} | {b['before']} | {b['after']} | {b['boundary']:.6f}° | {b['lon_before']:.6f}° | {b['lon_after']:.6f}° | {'PASS' if b['pass'] else 'FAIL'} | "
-                         f"{b['detail']}. Divisional Lagnas changed {('D' + ', D'.join(map(str, b['varga_lagnas']))) if b['varga_lagnas'] else 'none'}. Readings reworded {b['interpretation_changes']} |")
+                         f"{b['detail']}. Divisional Lagnas changed {('D' + ', D'.join(map(str, b['varga_lagnas']))) if b['varga_lagnas'] else 'none'}. "
+                         f"Yogas changed {', '.join(b.get('yoga_changes') or []) or 'none'}. Readings reworded {b['interpretation_changes']} |")
         pj = r["pyjhora"]
         L += ["", "### Independent reference. PyJHora", ""]
         if not pj.get("available"):
@@ -670,6 +738,7 @@ def main(argv=None):
     ap.add_argument("--out", default=str(Path(__file__).resolve().parents[2] / "docs" / "TWIN_BIRTH_SENSITIVITY_REPORT.md"))
     ap.add_argument("--sheets", default=str(Path(__file__).resolve().parents[2] / "docs" / "reference" / "twins"))
     ap.add_argument("--jhora-filled")
+    ap.add_argument("--extended", action="store_true", help="run all ten built in datasets and write the expanded report")
     a = ap.parse_args(argv)
     if a.jhora_filled:
         for row in compare_jhora_sheet(Path(a.jhora_filled)):
@@ -678,6 +747,9 @@ def main(argv=None):
     if a.date:
         sets = [Dataset(f"{a.place}, custom", date.fromisoformat(a.date), a.lat, a.lon, a.place, [time.fromisoformat(t) for t in a.times.split(",")],
                         config=CalculationConfig(ayanamsha=a.ayanamsha, node_type=a.node))]
+    elif a.extended:
+        sets = EXTENDED
+        a.out = str(Path(a.out).with_name("TWIN_BIRTH_SENSITIVITY_REPORT_EXTENDED.md"))
     else:
         sets = DATASETS
     results = [run(ds) for ds in sets]
@@ -686,6 +758,7 @@ def main(argv=None):
     for r in results:
         slug = re.sub(r"\W+", "_", r["dataset"].place.lower())
         write_jhora_sheet(r["dataset"], r["snaps"], Path(a.sheets) / f"jhora_sheet_{slug}_{r['dataset'].day.isoformat()}.csv")
+        write_jhora_sheet(r["dataset"], [r["snaps"][0], r["snaps"][-1]], Path(a.sheets) / f"jhora_core_sheet_{slug}_{r['dataset'].day.isoformat()}.csv", core=True)
     fails = [c for r in results for c in r["checks"] if not c["pass"]] + [b for r in results for b in r["boundaries"] if b.get("found") and not b["pass"]]
     print(f"{sum(len(r['checks']) for r in results)} checks, {len(fails)} failed. Report at {a.out}")
     return 1 if fails else 0

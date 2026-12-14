@@ -1,17 +1,17 @@
 # End to end test report
 
-Generated 14 December 2026, 00.45 UTC from a real run of the complete suite on the branch `main`, version 0.12.9. Every status below is read from the pytest result file by `backend/tools/make_test_report.py`. Nothing is marked passed by hand.
+Generated 14 December 2026, 04.31 UTC from a real run of the complete suite on the branch `main`, version 0.12.9. Every status below is read from the pytest result file by `backend/tools/make_test_report.py`. Nothing is marked passed by hand.
 
 ## 1. Summary
 
 | Measure | Count |
 |---|---|
-| Automated tests collected | 1260 |
-| Passed | 1259 |
+| Automated tests collected | 1333 |
+| Passed | 1332 |
 | Failed | 0 |
 | Blocked, automated but skipped | 1 |
 | Blocked, could not be run at all | 9 |
-| Run time | 470 seconds |
+| Run time | 549 seconds |
 
 ## 2. Result by suite
 
@@ -35,11 +35,11 @@ Generated 14 December 2026, 00.45 UTC from a real run of the complete suite on t
 | `test_regression_browser.py` | 181 | 181 | 0 | 0 |
 | `test_sources.py` | 12 | 12 | 0 | 0 |
 | `test_time_resolution.py` | 12 | 12 | 0 | 0 |
-| `test_twins.py` | 16 | 16 | 0 | 0 |
+| `test_twins.py` | 89 | 89 | 0 | 0 |
 | `test_vargas.py` | 70 | 70 | 0 | 0 |
 | `test_web_interface.py` | 4 | 4 | 0 | 0 |
 | `test_zodiac_boundaries.py` | 261 | 261 | 0 | 0 |
-| Total | 1260 | 1259 | 0 | 1 |
+| Total | 1333 | 1332 | 0 | 1 |
 
 ## 3. Named tests, one by one
 
@@ -729,21 +729,94 @@ The invented birth used throughout is 15 January 1990, 06.30, Bengaluru, unless 
 | Test ID | Description and expected result | Actual result | Status | Evidence |
 |---|---|---|---|---|
 | TWIN 001 | Every pass or fail check passes (Bengaluru) | As expected | Pass | `tests/test_twins.py::test_TWIN_001_every_pass_or_fail_check_passes[Bengaluru]` |
+| TWIN 001 | Every pass or fail check passes (Kathmandu) | As expected | Pass | `tests/test_twins.py::test_TWIN_001_every_pass_or_fail_check_passes[Kathmandu]` |
+| TWIN 001 | Every pass or fail check passes (Kolkata) | As expected | Pass | `tests/test_twins.py::test_TWIN_001_every_pass_or_fail_check_passes[Kolkata]` |
+| TWIN 001 | Every pass or fail check passes (London) | As expected | Pass | `tests/test_twins.py::test_TWIN_001_every_pass_or_fail_check_passes[London]` |
 | TWIN 001 | Every pass or fail check passes (New York) | As expected | Pass | `tests/test_twins.py::test_TWIN_001_every_pass_or_fail_check_passes[New York]` |
+| TWIN 001 | Every pass or fail check passes (Quito) | As expected | Pass | `tests/test_twins.py::test_TWIN_001_every_pass_or_fail_check_passes[Quito]` |
+| TWIN 001 | Every pass or fail check passes (Reykjavik) | As expected | Pass | `tests/test_twins.py::test_TWIN_001_every_pass_or_fail_check_passes[Reykjavik]` |
+| TWIN 001 | Every pass or fail check passes (Sao Paulo) | As expected | Pass | `tests/test_twins.py::test_TWIN_001_every_pass_or_fail_check_passes[Sao Paulo]` |
+| TWIN 001 | Every pass or fail check passes (Sydney) | As expected | Pass | `tests/test_twins.py::test_TWIN_001_every_pass_or_fail_check_passes[Sydney]` |
+| TWIN 001 | Every pass or fail check passes (Tokyo) | As expected | Pass | `tests/test_twins.py::test_TWIN_001_every_pass_or_fail_check_passes[Tokyo]` |
 | TWIN 002 | Twins minutes apart share planet signs and differ only by exact motion (Bengaluru) | As expected | Pass | `tests/test_twins.py::test_TWIN_002_twins_minutes_apart_share_planet_signs_and_differ_only_by_exact_motion[Bengaluru]` |
+| TWIN 002 | Twins minutes apart share planet signs and differ only by exact motion (Kathmandu) | As expected | Pass | `tests/test_twins.py::test_TWIN_002_twins_minutes_apart_share_planet_signs_and_differ_only_by_exact_motion[Kathmandu]` |
+| TWIN 002 | Twins minutes apart share planet signs and differ only by exact motion (Kolkata) | As expected | Pass | `tests/test_twins.py::test_TWIN_002_twins_minutes_apart_share_planet_signs_and_differ_only_by_exact_motion[Kolkata]` |
+| TWIN 002 | Twins minutes apart share planet signs and differ only by exact motion (London) | As expected | Pass | `tests/test_twins.py::test_TWIN_002_twins_minutes_apart_share_planet_signs_and_differ_only_by_exact_motion[London]` |
 | TWIN 002 | Twins minutes apart share planet signs and differ only by exact motion (New York) | As expected | Pass | `tests/test_twins.py::test_TWIN_002_twins_minutes_apart_share_planet_signs_and_differ_only_by_exact_motion[New York]` |
+| TWIN 002 | Twins minutes apart share planet signs and differ only by exact motion (Quito) | As expected | Pass | `tests/test_twins.py::test_TWIN_002_twins_minutes_apart_share_planet_signs_and_differ_only_by_exact_motion[Quito]` |
+| TWIN 002 | Twins minutes apart share planet signs and differ only by exact motion (Reykjavik) | As expected | Pass | `tests/test_twins.py::test_TWIN_002_twins_minutes_apart_share_planet_signs_and_differ_only_by_exact_motion[Reykjavik]` |
+| TWIN 002 | Twins minutes apart share planet signs and differ only by exact motion (Sao Paulo) | As expected | Pass | `tests/test_twins.py::test_TWIN_002_twins_minutes_apart_share_planet_signs_and_differ_only_by_exact_motion[Sao Paulo]` |
+| TWIN 002 | Twins minutes apart share planet signs and differ only by exact motion (Sydney) | As expected | Pass | `tests/test_twins.py::test_TWIN_002_twins_minutes_apart_share_planet_signs_and_differ_only_by_exact_motion[Sydney]` |
+| TWIN 002 | Twins minutes apart share planet signs and differ only by exact motion (Tokyo) | As expected | Pass | `tests/test_twins.py::test_TWIN_002_twins_minutes_apart_share_planet_signs_and_differ_only_by_exact_motion[Tokyo]` |
 | TWIN 003 | Divisional lagnas move with the clock and planets do not invent changes (Bengaluru) | As expected | Pass | `tests/test_twins.py::test_TWIN_003_divisional_lagnas_move_with_the_clock_and_planets_do_not_invent_changes[Bengaluru]` |
+| TWIN 003 | Divisional lagnas move with the clock and planets do not invent changes (Kathmandu) | As expected | Pass | `tests/test_twins.py::test_TWIN_003_divisional_lagnas_move_with_the_clock_and_planets_do_not_invent_changes[Kathmandu]` |
+| TWIN 003 | Divisional lagnas move with the clock and planets do not invent changes (Kolkata) | As expected | Pass | `tests/test_twins.py::test_TWIN_003_divisional_lagnas_move_with_the_clock_and_planets_do_not_invent_changes[Kolkata]` |
+| TWIN 003 | Divisional lagnas move with the clock and planets do not invent changes (London) | As expected | Pass | `tests/test_twins.py::test_TWIN_003_divisional_lagnas_move_with_the_clock_and_planets_do_not_invent_changes[London]` |
 | TWIN 003 | Divisional lagnas move with the clock and planets do not invent changes (New York) | As expected | Pass | `tests/test_twins.py::test_TWIN_003_divisional_lagnas_move_with_the_clock_and_planets_do_not_invent_changes[New York]` |
+| TWIN 003 | Divisional lagnas move with the clock and planets do not invent changes (Quito) | As expected | Pass | `tests/test_twins.py::test_TWIN_003_divisional_lagnas_move_with_the_clock_and_planets_do_not_invent_changes[Quito]` |
+| TWIN 003 | Divisional lagnas move with the clock and planets do not invent changes (Reykjavik) | As expected | Pass | `tests/test_twins.py::test_TWIN_003_divisional_lagnas_move_with_the_clock_and_planets_do_not_invent_changes[Reykjavik]` |
+| TWIN 003 | Divisional lagnas move with the clock and planets do not invent changes (Sao Paulo) | As expected | Pass | `tests/test_twins.py::test_TWIN_003_divisional_lagnas_move_with_the_clock_and_planets_do_not_invent_changes[Sao Paulo]` |
+| TWIN 003 | Divisional lagnas move with the clock and planets do not invent changes (Sydney) | As expected | Pass | `tests/test_twins.py::test_TWIN_003_divisional_lagnas_move_with_the_clock_and_planets_do_not_invent_changes[Sydney]` |
+| TWIN 003 | Divisional lagnas move with the clock and planets do not invent changes (Tokyo) | As expected | Pass | `tests/test_twins.py::test_TWIN_003_divisional_lagnas_move_with_the_clock_and_planets_do_not_invent_changes[Tokyo]` |
 | TWIN 004 | Dasha dates shift by the balance and never reorder (Bengaluru) | As expected | Pass | `tests/test_twins.py::test_TWIN_004_dasha_dates_shift_by_the_balance_and_never_reorder[Bengaluru]` |
+| TWIN 004 | Dasha dates shift by the balance and never reorder (Kathmandu) | As expected | Pass | `tests/test_twins.py::test_TWIN_004_dasha_dates_shift_by_the_balance_and_never_reorder[Kathmandu]` |
+| TWIN 004 | Dasha dates shift by the balance and never reorder (Kolkata) | As expected | Pass | `tests/test_twins.py::test_TWIN_004_dasha_dates_shift_by_the_balance_and_never_reorder[Kolkata]` |
+| TWIN 004 | Dasha dates shift by the balance and never reorder (London) | As expected | Pass | `tests/test_twins.py::test_TWIN_004_dasha_dates_shift_by_the_balance_and_never_reorder[London]` |
 | TWIN 004 | Dasha dates shift by the balance and never reorder (New York) | As expected | Pass | `tests/test_twins.py::test_TWIN_004_dasha_dates_shift_by_the_balance_and_never_reorder[New York]` |
+| TWIN 004 | Dasha dates shift by the balance and never reorder (Quito) | As expected | Pass | `tests/test_twins.py::test_TWIN_004_dasha_dates_shift_by_the_balance_and_never_reorder[Quito]` |
+| TWIN 004 | Dasha dates shift by the balance and never reorder (Reykjavik) | As expected | Pass | `tests/test_twins.py::test_TWIN_004_dasha_dates_shift_by_the_balance_and_never_reorder[Reykjavik]` |
+| TWIN 004 | Dasha dates shift by the balance and never reorder (Sao Paulo) | As expected | Pass | `tests/test_twins.py::test_TWIN_004_dasha_dates_shift_by_the_balance_and_never_reorder[Sao Paulo]` |
+| TWIN 004 | Dasha dates shift by the balance and never reorder (Sydney) | As expected | Pass | `tests/test_twins.py::test_TWIN_004_dasha_dates_shift_by_the_balance_and_never_reorder[Sydney]` |
+| TWIN 004 | Dasha dates shift by the balance and never reorder (Tokyo) | As expected | Pass | `tests/test_twins.py::test_TWIN_004_dasha_dates_shift_by_the_balance_and_never_reorder[Tokyo]` |
 | TWIN 005 | Readings differ only where a calculated factor differs (Bengaluru) | As expected | Pass | `tests/test_twins.py::test_TWIN_005_readings_differ_only_where_a_calculated_factor_differs[Bengaluru]` |
+| TWIN 005 | Readings differ only where a calculated factor differs (Kathmandu) | As expected | Pass | `tests/test_twins.py::test_TWIN_005_readings_differ_only_where_a_calculated_factor_differs[Kathmandu]` |
+| TWIN 005 | Readings differ only where a calculated factor differs (Kolkata) | As expected | Pass | `tests/test_twins.py::test_TWIN_005_readings_differ_only_where_a_calculated_factor_differs[Kolkata]` |
+| TWIN 005 | Readings differ only where a calculated factor differs (London) | As expected | Pass | `tests/test_twins.py::test_TWIN_005_readings_differ_only_where_a_calculated_factor_differs[London]` |
 | TWIN 005 | Readings differ only where a calculated factor differs (New York) | As expected | Pass | `tests/test_twins.py::test_TWIN_005_readings_differ_only_where_a_calculated_factor_differs[New York]` |
+| TWIN 005 | Readings differ only where a calculated factor differs (Quito) | As expected | Pass | `tests/test_twins.py::test_TWIN_005_readings_differ_only_where_a_calculated_factor_differs[Quito]` |
+| TWIN 005 | Readings differ only where a calculated factor differs (Reykjavik) | As expected | Pass | `tests/test_twins.py::test_TWIN_005_readings_differ_only_where_a_calculated_factor_differs[Reykjavik]` |
+| TWIN 005 | Readings differ only where a calculated factor differs (Sao Paulo) | As expected | Pass | `tests/test_twins.py::test_TWIN_005_readings_differ_only_where_a_calculated_factor_differs[Sao Paulo]` |
+| TWIN 005 | Readings differ only where a calculated factor differs (Sydney) | As expected | Pass | `tests/test_twins.py::test_TWIN_005_readings_differ_only_where_a_calculated_factor_differs[Sydney]` |
+| TWIN 005 | Readings differ only where a calculated factor differs (Tokyo) | As expected | Pass | `tests/test_twins.py::test_TWIN_005_readings_differ_only_where_a_calculated_factor_differs[Tokyo]` |
 | TWIN 006 | Boundary twins one second apart change exactly what the boundary governs (Bengaluru) | As expected | Pass | `tests/test_twins.py::test_TWIN_006_boundary_twins_one_second_apart_change_exactly_what_the_boundary_governs[Bengaluru]` |
+| TWIN 006 | Boundary twins one second apart change exactly what the boundary governs (Kathmandu) | As expected | Pass | `tests/test_twins.py::test_TWIN_006_boundary_twins_one_second_apart_change_exactly_what_the_boundary_governs[Kathmandu]` |
+| TWIN 006 | Boundary twins one second apart change exactly what the boundary governs (Kolkata) | As expected | Pass | `tests/test_twins.py::test_TWIN_006_boundary_twins_one_second_apart_change_exactly_what_the_boundary_governs[Kolkata]` |
+| TWIN 006 | Boundary twins one second apart change exactly what the boundary governs (London) | As expected | Pass | `tests/test_twins.py::test_TWIN_006_boundary_twins_one_second_apart_change_exactly_what_the_boundary_governs[London]` |
 | TWIN 006 | Boundary twins one second apart change exactly what the boundary governs (New York) | As expected | Pass | `tests/test_twins.py::test_TWIN_006_boundary_twins_one_second_apart_change_exactly_what_the_boundary_governs[New York]` |
+| TWIN 006 | Boundary twins one second apart change exactly what the boundary governs (Quito) | As expected | Pass | `tests/test_twins.py::test_TWIN_006_boundary_twins_one_second_apart_change_exactly_what_the_boundary_governs[Quito]` |
+| TWIN 006 | Boundary twins one second apart change exactly what the boundary governs (Reykjavik) | As expected | Pass | `tests/test_twins.py::test_TWIN_006_boundary_twins_one_second_apart_change_exactly_what_the_boundary_governs[Reykjavik]` |
+| TWIN 006 | Boundary twins one second apart change exactly what the boundary governs (Sao Paulo) | As expected | Pass | `tests/test_twins.py::test_TWIN_006_boundary_twins_one_second_apart_change_exactly_what_the_boundary_governs[Sao Paulo]` |
+| TWIN 006 | Boundary twins one second apart change exactly what the boundary governs (Sydney) | As expected | Pass | `tests/test_twins.py::test_TWIN_006_boundary_twins_one_second_apart_change_exactly_what_the_boundary_governs[Sydney]` |
+| TWIN 006 | Boundary twins one second apart change exactly what the boundary governs (Tokyo) | As expected | Pass | `tests/test_twins.py::test_TWIN_006_boundary_twins_one_second_apart_change_exactly_what_the_boundary_governs[Tokyo]` |
 | TWIN 007 | Independent reference agrees within the known position convention (Bengaluru) | As expected | Pass | `tests/test_twins.py::test_TWIN_007_independent_reference_agrees_within_the_known_position_convention[Bengaluru]` |
+| TWIN 007 | Independent reference agrees within the known position convention (Kathmandu) | As expected | Pass | `tests/test_twins.py::test_TWIN_007_independent_reference_agrees_within_the_known_position_convention[Kathmandu]` |
+| TWIN 007 | Independent reference agrees within the known position convention (Kolkata) | As expected | Pass | `tests/test_twins.py::test_TWIN_007_independent_reference_agrees_within_the_known_position_convention[Kolkata]` |
+| TWIN 007 | Independent reference agrees within the known position convention (London) | As expected | Pass | `tests/test_twins.py::test_TWIN_007_independent_reference_agrees_within_the_known_position_convention[London]` |
 | TWIN 007 | Independent reference agrees within the known position convention (New York) | As expected | Pass | `tests/test_twins.py::test_TWIN_007_independent_reference_agrees_within_the_known_position_convention[New York]` |
+| TWIN 007 | Independent reference agrees within the known position convention (Quito) | As expected | Pass | `tests/test_twins.py::test_TWIN_007_independent_reference_agrees_within_the_known_position_convention[Quito]` |
+| TWIN 007 | Independent reference agrees within the known position convention (Reykjavik) | As expected | Pass | `tests/test_twins.py::test_TWIN_007_independent_reference_agrees_within_the_known_position_convention[Reykjavik]` |
+| TWIN 007 | Independent reference agrees within the known position convention (Sao Paulo) | As expected | Pass | `tests/test_twins.py::test_TWIN_007_independent_reference_agrees_within_the_known_position_convention[Sao Paulo]` |
+| TWIN 007 | Independent reference agrees within the known position convention (Sydney) | As expected | Pass | `tests/test_twins.py::test_TWIN_007_independent_reference_agrees_within_the_known_position_convention[Sydney]` |
+| TWIN 007 | Independent reference agrees within the known position convention (Tokyo) | As expected | Pass | `tests/test_twins.py::test_TWIN_007_independent_reference_agrees_within_the_known_position_convention[Tokyo]` |
 | TWIN 008 | The jagannatha hora sheet round trips and classifies differences | As expected | Pass | `tests/test_twins.py::test_TWIN_008_the_jagannatha_hora_sheet_round_trips_and_classifies_differences` |
 | TWIN 009 | Other dates and places can be supplied | As expected | Pass | `tests/test_twins.py::test_TWIN_009_other_dates_and_places_can_be_supplied` |
+| TWIN 010 | Ten datasets cover both hemispheres seven offsets and historic clock rules | As expected | Pass | `tests/test_twins.py::test_TWIN_010_ten_datasets_cover_both_hemispheres_seven_offsets_and_historic_clock_rules` |
+| TWIN 011 | Sixty random twin pairs pass every check and every reworded reading has a cause | As expected | Pass | `tests/test_twins.py::test_TWIN_011_sixty_random_twin_pairs_pass_every_check_and_every_reworded_reading_has_a_cause` |
+| TWIN 012 | No rounding at any division boundary of any chart | As expected | Pass | `tests/test_twins.py::test_TWIN_012_no_rounding_at_any_division_boundary_of_any_chart` |
+| TWIN 013 | Every dasha date matches an independent calculation | As expected | Pass | `tests/test_twins.py::test_TWIN_013_every_dasha_date_matches_an_independent_calculation` |
+| TWIN 014 | Dasha dates move between one and six days for each minute of birth time (Bengaluru) | As expected | Pass | `tests/test_twins.py::test_TWIN_014_dasha_dates_move_between_one_and_six_days_for_each_minute_of_birth_time[Bengaluru]` |
+| TWIN 014 | Dasha dates move between one and six days for each minute of birth time (Kathmandu) | As expected | Pass | `tests/test_twins.py::test_TWIN_014_dasha_dates_move_between_one_and_six_days_for_each_minute_of_birth_time[Kathmandu]` |
+| TWIN 014 | Dasha dates move between one and six days for each minute of birth time (Kolkata) | As expected | Pass | `tests/test_twins.py::test_TWIN_014_dasha_dates_move_between_one_and_six_days_for_each_minute_of_birth_time[Kolkata]` |
+| TWIN 014 | Dasha dates move between one and six days for each minute of birth time (London) | As expected | Pass | `tests/test_twins.py::test_TWIN_014_dasha_dates_move_between_one_and_six_days_for_each_minute_of_birth_time[London]` |
+| TWIN 014 | Dasha dates move between one and six days for each minute of birth time (New York) | As expected | Pass | `tests/test_twins.py::test_TWIN_014_dasha_dates_move_between_one_and_six_days_for_each_minute_of_birth_time[New York]` |
+| TWIN 014 | Dasha dates move between one and six days for each minute of birth time (Quito) | As expected | Pass | `tests/test_twins.py::test_TWIN_014_dasha_dates_move_between_one_and_six_days_for_each_minute_of_birth_time[Quito]` |
+| TWIN 014 | Dasha dates move between one and six days for each minute of birth time (Reykjavik) | As expected | Pass | `tests/test_twins.py::test_TWIN_014_dasha_dates_move_between_one_and_six_days_for_each_minute_of_birth_time[Reykjavik]` |
+| TWIN 014 | Dasha dates move between one and six days for each minute of birth time (Sao Paulo) | As expected | Pass | `tests/test_twins.py::test_TWIN_014_dasha_dates_move_between_one_and_six_days_for_each_minute_of_birth_time[Sao Paulo]` |
+| TWIN 014 | Dasha dates move between one and six days for each minute of birth time (Sydney) | As expected | Pass | `tests/test_twins.py::test_TWIN_014_dasha_dates_move_between_one_and_six_days_for_each_minute_of_birth_time[Sydney]` |
+| TWIN 014 | Dasha dates move between one and six days for each minute of birth time (Tokyo) | As expected | Pass | `tests/test_twins.py::test_TWIN_014_dasha_dates_move_between_one_and_six_days_for_each_minute_of_birth_time[Tokyo]` |
+| TWIN 015 | Twins born in the repeated hour of a clock change are an hour apart | As expected | Pass | `tests/test_twins.py::test_TWIN_015_twins_born_in_the_repeated_hour_of_a_clock_change_are_an_hour_apart` |
+| TWIN 016 | A time given to the minute is read as the start of that minute | As expected | Pass | `tests/test_twins.py::test_TWIN_016_a_time_given_to_the_minute_is_read_as_the_start_of_that_minute` |
+| TWIN 017 | Civil time is treated as utc and converted to ut1 | As expected | Pass | `tests/test_twins.py::test_TWIN_017_civil_time_is_treated_as_utc_and_converted_to_ut1` |
 
 ### Life areas. Three part reading and weighed label
 

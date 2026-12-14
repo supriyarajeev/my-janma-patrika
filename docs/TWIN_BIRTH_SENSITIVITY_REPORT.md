@@ -16,7 +16,7 @@ functions and changes nothing in them. Periods are read as of 2026-12-14, fixed 
 | T01 | Every twin is calculated with the same settings | PASS | lahiri, mean node, whole_sign, Asia/Kolkata +05:30 |
 | T02 | Clock differences carry through exactly to UTC and to the Julian Day | PASS | largest error 0.0000 s |
 | T03 | Each planet moves by its own speed times the time gap, with no jump | PASS | largest departure 0.0022 arcsec (Moon at 10:15:00) |
-| T04 | The Lagna advances steadily between twins | PASS | degrees per minute 0.3007, 0.3009, 0.3012, 0.3015 |
+| T04 | The Lagna always advances between twins | PASS | degrees per minute 0.3007, 0.3009, 0.3012, 0.3015 |
 | T05 | Signs, houses, Padas and D1, D3, D9, D10, D12 match an independent calculation from the unrounded longitudes | PASS | all agree |
 | T06 | A divisional placement changes only when its own division boundary is crossed (all 13 charts) | PASS | 28 placement changes, each with a crossing |
 | T07 | Dasha lord, balance and order match an independent calculation from the Moon, and sub periods tile their parents exactly | PASS | all agree |
@@ -88,25 +88,26 @@ None. All 14 yoga rules give the same result for every twin. Formed in each. FAC
 
 Readings compared for each twin 30 (15 life areas, 4 yogas, 9 planets, the overview and the periods).
 
-| Twin | Identical | Differ only in a printed date or degree | Differ in wording |
+| Twin | Identical | Differ only in dated statements | Differ in wording |
 |---|---|---|---|
 | 10:02:00 | 11 | 19 | 0 |
 | 10:05:00 | 11 | 19 | 0 |
 | 10:10:00 | 11 | 19 | 0 |
 | 10:15:00 | 11 | 19 | 0 |
 
-A printed date differs because every Dasha date shifts, as section E shows. The sentences are otherwise the same.
+A dated statement differs because every Dasha date shifts, as section E shows. A date may change, or an upcoming period may fall inside the
+look ahead window for one twin and just outside it for the other. Every sentence without a date is the same.
 
 ### Boundary tests. Twins one second apart on either side of a boundary
 
 | Boundary | Second before | Second after | Boundary at | Longitude before | Longitude after | Result | What changed |
 |---|---|---|---|---|---|---|---|
-| Lagna sign | 10:21:19 | 10:21:20 | 330.000000° | 329.999448° | 330.004495° | PASS | Lagna Kumbha to Meena, every planet moves back one house. Divisional Lagnas changed D1, D3, D4, D7, D9, D12, D16, D20, D30, D60. Readings reworded 28 |
-| Navamsha Lagna (D9) | 10:10:17 | 10:10:18 | 326.666667° | 326.663492° | 326.668523° | PASS | D9 Lagna Vrishabha to Mithuna, D1 Lagna and houses unchanged. Divisional Lagnas changed D9. Readings reworded 0 |
-| Dashamsha Lagna (D10) | 10:01:26 | 10:01:27 | 324.000000° | 323.996952° | 324.001964° | PASS | D10 Lagna Kanya to Tula, D1 Lagna and houses unchanged. Divisional Lagnas changed D10, D20, D60. Readings reworded 0 |
-| Shashtiamsha Lagna (D60) | 10:01:26 | 10:01:27 | 324.000000° | 323.996952° | 324.001964° | PASS | D60 Lagna Makara to Kumbha, D1 Lagna and houses unchanged. Divisional Lagnas changed D10, D20, D60. Readings reworded 0 |
-| Moon Pada | 10:15:49 | 10:15:50 | 140.000000° | 139.999915° | 140.000061° | PASS | Pada 2 to 3, D9 Moon Kanya to Tula. Divisional Lagnas changed none. Readings reworded 0 |
-| Moon Nakshatra | 23:03:45 | 23:03:46 | 146.666667° | 146.666541° | 146.666685° | PASS | Purva Phalguni to Uttara Phalguni, starting Dasha Venus to Sun, balance 0.000009 to 0.999999. Divisional Lagnas changed none. Readings reworded 0 |
+| Lagna sign | 10:21:19 | 10:21:20 | 330.000000° | 329.999448° | 330.004495° | PASS | Lagna Kumbha to Meena, every planet moves back one house. Divisional Lagnas changed D1, D3, D4, D7, D9, D12, D16, D20, D30, D60. Yogas changed YOGA_BHADRA, YOGA_DHANA, YOGA_HAMSA, YOGA_RUCHAKA, YOGA_SHASHA. Readings reworded 28 |
+| Navamsha Lagna (D9) | 10:10:17 | 10:10:18 | 326.666667° | 326.663492° | 326.668523° | PASS | D9 Lagna Vrishabha to Mithuna, D1 Lagna and houses unchanged. Divisional Lagnas changed D9. Yogas changed none. Readings reworded 0 |
+| Dashamsha Lagna (D10) | 10:01:26 | 10:01:27 | 324.000000° | 323.996952° | 324.001964° | PASS | D10 Lagna Kanya to Tula, D1 Lagna and houses unchanged. Divisional Lagnas changed D10, D20, D60. Yogas changed none. Readings reworded 0 |
+| Shashtiamsha Lagna (D60) | 10:01:26 | 10:01:27 | 324.000000° | 323.996952° | 324.001964° | PASS | D60 Lagna Makara to Kumbha, D1 Lagna and houses unchanged. Divisional Lagnas changed D10, D20, D60. Yogas changed none. Readings reworded 0 |
+| Moon Pada | 10:15:49 | 10:15:50 | 140.000000° | 139.999915° | 140.000061° | PASS | Pada 2 to 3, D9 Moon Kanya to Tula. Divisional Lagnas changed none. Yogas changed none. Readings reworded 0 |
+| Moon Nakshatra | 23:03:45 | 23:03:46 | 146.666667° | 146.666541° | 146.666685° | PASS | Purva Phalguni to Uttara Phalguni, starting Dasha Venus to Sun, balance 0.000009 to 0.999999. Divisional Lagnas changed none. Yogas changed none. Readings reworded 0 |
 
 ### Independent reference. PyJHora
 
@@ -136,7 +137,7 @@ Longitudes compared 50. Largest difference 32.95 arcseconds. Divisional placemen
 | T01 | Every twin is calculated with the same settings | PASS | lahiri, mean node, whole_sign, America/New_York -04:00 |
 | T02 | Clock differences carry through exactly to UTC and to the Julian Day | PASS | largest error 0.0000 s |
 | T03 | Each planet moves by its own speed times the time gap, with no jump | PASS | largest departure 0.0000 arcsec (Moon at 10:15:00) |
-| T04 | The Lagna advances steadily between twins | PASS | degrees per minute 0.1977, 0.1977, 0.1978, 0.1978 |
+| T04 | The Lagna always advances between twins | PASS | degrees per minute 0.1977, 0.1977, 0.1978, 0.1978 |
 | T05 | Signs, houses, Padas and D1, D3, D9, D10, D12 match an independent calculation from the unrounded longitudes | PASS | all agree |
 | T06 | A divisional placement changes only when its own division boundary is crossed (all 13 charts) | PASS | 24 placement changes, each with a crossing |
 | T07 | Dasha lord, balance and order match an independent calculation from the Moon, and sub periods tile their parents exactly | PASS | all agree |
@@ -208,24 +209,25 @@ None. All 14 yoga rules give the same result for every twin. Formed in each. FAC
 
 Readings compared for each twin 31 (15 life areas, 5 yogas, 9 planets, the overview and the periods).
 
-| Twin | Identical | Differ only in a printed date or degree | Differ in wording |
+| Twin | Identical | Differ only in dated statements | Differ in wording |
 |---|---|---|---|
 | 10:02:00 | 7 | 24 | 0 |
 | 10:05:00 | 7 | 24 | 0 |
 | 10:10:00 | 7 | 24 | 0 |
 | 10:15:00 | 7 | 24 | 0 |
 
-A printed date differs because every Dasha date shifts, as section E shows. The sentences are otherwise the same.
+A dated statement differs because every Dasha date shifts, as section E shows. A date may change, or an upcoming period may fall inside the
+look ahead window for one twin and just outside it for the other. Every sentence without a date is the same.
 
 ### Boundary tests. Twins one second apart on either side of a boundary
 
 | Boundary | Second before | Second after | Boundary at | Longitude before | Longitude after | Result | What changed |
 |---|---|---|---|---|---|---|---|
-| Lagna sign | 11:10:04 | 11:10:05 | 150.000000° | 149.997712° | 150.001026° | PASS | Lagna Simha to Kanya, every planet moves back one house. Divisional Lagnas changed D1, D3, D4, D7, D9, D12, D16, D20, D30, D60. Readings reworded 29 |
-| Navamsha Lagna (D9) | 10:02:51 | 10:02:52 | 136.666667° | 136.664208° | 136.667504° | PASS | D9 Lagna Simha to Kanya, D1 Lagna and houses unchanged. Divisional Lagnas changed D9. Readings reworded 0 |
-| Dashamsha Lagna (D10) | 10:09:36 | 10:09:37 | 138.000000° | 137.999471° | 138.002769° | PASS | D10 Lagna Makara to Kumbha, D1 Lagna and houses unchanged. Divisional Lagnas changed D10, D20, D30, D60. Readings reworded 0 |
-| Shashtiamsha Lagna (D60) | 10:02:01 | 10:02:02 | 136.500000° | 136.499429° | 136.502724° | PASS | D60 Lagna Mesha to Vrishabha, D1 Lagna and houses unchanged. Divisional Lagnas changed D20, D60. Readings reworded 0 |
-| Moon Pada | 15:36:18 | 15:36:19 | 3.333333° | 3.333320° | 3.333457° | PASS | Pada 1 to 2, D9 Moon Mesha to Vrishabha. Divisional Lagnas changed none. Readings reworded 1 |
+| Lagna sign | 11:10:04 | 11:10:05 | 150.000000° | 149.997712° | 150.001026° | PASS | Lagna Simha to Kanya, every planet moves back one house. Divisional Lagnas changed D1, D3, D4, D7, D9, D12, D16, D20, D30, D60. Yogas changed LAGNA_LORD_STRONG, YOGA_MALAVYA, YOGA_RUCHAKA, YOGA_VIPARITA_RAJA. Readings reworded 29 |
+| Navamsha Lagna (D9) | 10:02:51 | 10:02:52 | 136.666667° | 136.664208° | 136.667504° | PASS | D9 Lagna Simha to Kanya, D1 Lagna and houses unchanged. Divisional Lagnas changed D9. Yogas changed none. Readings reworded 0 |
+| Dashamsha Lagna (D10) | 10:09:36 | 10:09:37 | 138.000000° | 137.999471° | 138.002769° | PASS | D10 Lagna Makara to Kumbha, D1 Lagna and houses unchanged. Divisional Lagnas changed D10, D20, D30, D60. Yogas changed none. Readings reworded 0 |
+| Shashtiamsha Lagna (D60) | 10:02:01 | 10:02:02 | 136.500000° | 136.499429° | 136.502724° | PASS | D60 Lagna Mesha to Vrishabha, D1 Lagna and houses unchanged. Divisional Lagnas changed D20, D60. Yogas changed none. Readings reworded 0 |
+| Moon Pada | 15:36:18 | 15:36:19 | 3.333333° | 3.333320° | 3.333457° | PASS | Pada 1 to 2, D9 Moon Mesha to Vrishabha. Divisional Lagnas changed none. Yogas changed none. Readings reworded 1 |
 | Moon Nakshatra | not on this day | | | | | not run | the next crossing falls after midnight |
 
 ### Independent reference. PyJHora

@@ -106,7 +106,7 @@ No defect was found in the calculation. Five points are worth recording.
 
 | No. | Finding | Kind | Proposed action, not implemented |
 |---|---|---|---|
-| 1 | The birth form accepts whole minutes. The engine accepts seconds. Twins born in the same minute get identical charts, and the Lagna moves 0.2 to 0.3 degree in that minute | Product limit | Offer an optional seconds field. Needs your approval |
+| 1 | The birth form accepts whole minutes. The engine accepts seconds. Twins born in the same minute get identical charts, and the Lagna moves 0.2 to 0.3 degree in that minute | Product decision, 13 December 2026 | Keep minute precision. No seconds field. See `TWIN_BIRTH_VALIDATION_EXPANSION.md` section 1 |
 | 2 | Twins up to 15 minutes apart, with no Lagna sign change, receive the same wording in every reading | By design | The readings use D1 houses, lords, dignity, yogas and the running periods. State this in the FAQ if you wish |
 | 3 | A change of Navamsha, Dashamsha or Shashtiamsha Lagna rewords no reading | By design | Divisional Lagnas are calculated and shown, but the readings do not draw on them. Using them would be a change to interpretation logic |
 | 4 | Dasha dates differ by days between twins minutes apart | Correct and expected | The time sensitivity panel already says so. No action |
@@ -119,3 +119,9 @@ Added. `backend/tools/twin_sensitivity.py`, `backend/tests/test_twins.py`, `docs
 Changed. `backend/tools/make_test_report.py` (one line, to list the TWIN tests) and `docs/END_TO_END_TEST_REPORT.md`.
 
 No file under `backend/jyotisha/` was changed.
+
+## 8. Follow-up audit
+
+The follow-up work is recorded in five documents. `JAGANNATHA_HORA_VALIDATION.md`, `DIVISIONAL_CHART_INTERPRETATION_AUDIT.md`, `DASHA_CALCULATION_AUDIT.md`, `YOGA_RULES_AUDIT.md` and `TWIN_BIRTH_VALIDATION_EXPANSION.md`. The expanded measurements on ten datasets are in `TWIN_BIRTH_SENSITIVITY_REPORT_EXTENDED.md`.
+
+Two statements above are refined there. Finding 3 is restated exactly. Planetary dignity in a divisional chart is used. Divisional Lagnas and houses are not. And the small Lagna difference from PyJHora is explained by a time scale convention.
