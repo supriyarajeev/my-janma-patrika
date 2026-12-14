@@ -127,7 +127,7 @@ No discrepancy remains unexplained. No application value was changed as a result
 | Sun at 3 published equinox and solstice instants, Moon at 3 published new and full moons | 6 | Pass |
 | Ascendant against first principles, 6 dates by 6 places from 34 S to 64 N | 36 | Pass |
 | Longitudes and Lagna against PyJHora on random charts | 60 charts in the suite, 1000 in `tools/verify_reference.py` | Pass, worst 60.6 arcsec |
-| 13 divisional charts against PyJHora | 9600 placements in the suite, 120000 in the tool | 0 mismatches |
+| 13 charts (D1 and 12 divisional) against PyJHora | 9600 placements in the suite, 120000 in the tool | 0 mismatches |
 | Dasha lords and dates against PyJHora under the same year length | 4860 periods | 0 wrong lords, all within 2 minutes |
 
 ## 10. Limits of this validation

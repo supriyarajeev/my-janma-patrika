@@ -72,7 +72,7 @@ File names, report content, the report endpoints and the usage events are unchan
 
 | Export | Why it is kept |
 |---|---|
-| One divisional chart PDF | It is a different file from the three reports, one page for any of the 13 divisional charts. Removing it would remove a function, which the brief rules out. It now lives only on the Downloads tab |
+| One divisional chart PDF | It is a different file from the three reports, one page for any of the 13 charts (D1 and 12 divisional). Removing it would remove a function, which the brief rules out. It now lives only on the Downloads tab |
 | ZIP of all three | The same three reports in one file. Lives only on the Downloads tab |
 | Print under an answer in Ask Jyotisha | It prints the answer on screen through the browser. It builds no report and saves no file, so it is not a download route |
 

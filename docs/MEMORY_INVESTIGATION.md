@@ -31,7 +31,7 @@ One server process, one request at a time unless stated. Megabytes held by the p
 |---|---|---|
 | Startup, health answered | 51 | 51 |
 | First city search | 185 | 96 |
-| First chart, all 13 divisional charts | 193 | 113 |
+| First chart, all 13 charts (D1 and 12 divisional) | 193 | 113 |
 | Life areas overview, one life area, Ask Jyotisha full reading | 193 | 113 |
 | Kundali PDF | 194 | 121 |
 | Essential PDF | 194 | 122 |

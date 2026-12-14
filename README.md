@@ -1,6 +1,6 @@
 # My Janma Patrika
 
-Calculation first Parashari Jyotisha platform. Your Vedic birth chart, understood in depth. Version 0.8.0. Birth chart calculation, 13 divisional charts, Vimshottari Dasha to three levels, chart facts and yogas, transits, a rule based question and answer screen, and lessons, all in a web interface.
+Calculation first Parashari Jyotisha platform. Your Vedic birth chart, understood in depth. Version 0.8.0. Birth chart calculation, 13 charts (D1 and 12 divisional), Vimshottari Dasha to three levels, chart facts and yogas, transits, a rule based question and answer screen, and lessons, all in a web interface.
 
 Readings come from a deterministic rule engine. No AI model is used and no data leaves the machine. No rule has a verified classical citation yet and no astrologer has reviewed the readings.
 
@@ -75,7 +75,7 @@ Real birth details do not belong in this repository. The golden chart file shoul
 | HTTP API and command line tool | Working, tested |
 | Web interface (landing, birth form with city type ahead, confirmation, overview, Rāśi chart in the fixed sign layout, planetary table, settings) | Working, tested in a real browser at desktop, tablet and phone widths |
 | Birth details saved in the browser only, with delete | Working, tested |
-| 13 divisional charts with the method shown for each | Working, 9600 placements equal to PyJHora |
+| 13 charts (D1 and 12 divisional) with the method shown for each | Working, 9600 placements equal to PyJHora |
 | Vimshottari Dasha, Mahadasha to Pratyantardasha, running period, five year view | Working, 100 percent continuity, equal to PyJHora under the same year convention |
 | Dignity, combustion, lordship, aspects, conjunctions, exchanges, Vargottama | Working, tested |
 | 15 named rules including 12 yogas | Working, each with a firing and non firing test. All unverified as to source |

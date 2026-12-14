@@ -1,17 +1,17 @@
 # End to end test report
 
-Generated 14 December 2026, 04.31 UTC from a real run of the complete suite on the branch `main`, version 0.12.9. Every status below is read from the pytest result file by `backend/tools/make_test_report.py`. Nothing is marked passed by hand.
+Generated 14 December 2026, 05.12 UTC from a real run of the complete suite on the branch `main`, version 0.13.0. Every status below is read from the pytest result file by `backend/tools/make_test_report.py`. Nothing is marked passed by hand.
 
 ## 1. Summary
 
 | Measure | Count |
 |---|---|
-| Automated tests collected | 1333 |
-| Passed | 1332 |
+| Automated tests collected | 1339 |
+| Passed | 1338 |
 | Failed | 0 |
 | Blocked, automated but skipped | 1 |
 | Blocked, could not be run at all | 9 |
-| Run time | 549 seconds |
+| Run time | 518 seconds |
 
 ## 2. Result by suite
 
@@ -32,14 +32,14 @@ Generated 14 December 2026, 04.31 UTC from a real run of the complete suite on t
 | `test_reference_pyjhora.py` | 4 | 4 | 0 | 0 |
 | `test_refinement.py` | 99 | 99 | 0 | 0 |
 | `test_regression_api.py` | 91 | 91 | 0 | 0 |
-| `test_regression_browser.py` | 181 | 181 | 0 | 0 |
+| `test_regression_browser.py` | 187 | 187 | 0 | 0 |
 | `test_sources.py` | 12 | 12 | 0 | 0 |
 | `test_time_resolution.py` | 12 | 12 | 0 | 0 |
 | `test_twins.py` | 89 | 89 | 0 | 0 |
 | `test_vargas.py` | 70 | 70 | 0 | 0 |
 | `test_web_interface.py` | 4 | 4 | 0 | 0 |
 | `test_zodiac_boundaries.py` | 261 | 261 | 0 | 0 |
-| Total | 1333 | 1332 | 0 | 1 |
+| Total | 1339 | 1338 | 0 | 1 |
 
 ## 3. Named tests, one by one
 

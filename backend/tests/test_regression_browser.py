@@ -2335,3 +2335,119 @@ def test_FAQ_005_details_saved_with_an_unsure_time_reopen_after_a_reload(live_se
     page.reload()
     page.locator("#identity-card").wait_for(timeout=20000)                                    # before 0.12.5 a saved chart with no time entered did not come back
     ctx.close()
+
+
+# ---------------------------------------------------------------- approved audit improvements (0.13.0). Text and presentation only
+
+BIRTH_TIME_NOTE = ("Birth charts are calculated using the birth date, recorded time and location provided. The accuracy of the chart depends in part on the accuracy of the "
+                   "recorded birth time. Birth times recorded only to the nearest minute may not capture smaller differences in planetary and divisional chart positions.")
+DIVISIONAL_NOTE = ("The interpretation is primarily based on the D1 birth chart, including the Lagna, houses, planetary placements, house lords and applicable yoga combinations. "
+                   "Divisional charts provide an additional check through planetary sign dignity in the relevant division. The current interpretation engine does not perform a "
+                   "complete independent reading of each divisional chart using its own Lagna, houses and house lords.")
+
+
+def _method(page, live_server):
+    page.goto(live_server)
+    page.locator("#method-link").wait_for(state="attached")
+    page.evaluate("document.getElementById('method-link').click()")
+    page.locator("#method-divisional").wait_for()
+
+
+@pytest.mark.parametrize("size", ["desktop", "w390"])
+def test_AUD_001_methodology_states_birth_time_divisional_scope_and_what_is_still_outstanding(live_server, browser, size):
+    ctx, page = _page(browser, size)
+    _method(page, live_server)
+    time_box = page.locator("#method-birth-time")
+    paras = [t.strip() for t in time_box.locator("p").all_inner_texts()]
+    assert paras[0] == BIRTH_TIME_NOTE and "start of that minute" in paras[1]
+    assert "1.3 to 5.9 days" in paras[2] and "any software" in paras[2] and "defect" not in time_box.inner_text().lower() and "second" not in paras[0]
+    order = page.evaluate("[...document.querySelectorAll('.narrow.stack h3')].map(e => e.textContent)")
+    assert order.index("Astronomy") + 1 == order.index("Birth time") and order.index("How the readings are produced") + 1 == order.index("How divisional charts are used")
+    div = page.locator("#method-divisional")
+    assert div.locator("p").first.inner_text().strip() == DIVISIONAL_NOTE
+    scope = [t.strip() for t in div.locator("#method-divisional-scope li").all_inner_texts()]
+    assert len(scope) == 4 and scope[0].startswith("Used as a secondary factor") and "Vargottama" in scope[1]
+    assert scope[2] == "Not currently used. Divisional Lagnas, divisional houses, divisional house lords and aspects within a divisional chart."
+    assert "Pratyantardasha" in scope[3] and "not independently interpreted" in scope[3]
+    assert "10 to 24 minutes" in div.inner_text() and "2 to 4 minutes" in div.inner_text() and "All 13 charts are calculated in full" in div.inner_text()
+    checks = page.locator("#method-checks").inner_text()
+    out = page.locator("#method-outstanding").inner_text()
+    assert "Jagannatha Hora has not yet been made" in out and "named editions of the classical texts" in out and "practising astrologer has not yet" in out
+    assert "established astronomical and astrological conventions" in checks and "Internal testing is extensive" in checks and "Some external comparisons are complete" in checks
+    whole = page.locator(".narrow.stack").inner_text()
+    for claim in ("fully validated", "validated by Jagannatha", "verified against the classical", "100%", "guarantee"):
+        assert claim not in whole.replace("never guarantees", ""), claim
+    assert "13 in total. D1 and 12 divisional charts" in whole and "13 divisional" not in whole
+    assert whole.count("Neecha Bhanga") == 1 and "does not by itself point to a major outcome" in whole
+    assert max(len(p) for p in page.locator(".narrow.stack p").all_inner_texts()) < 560                 # no dense blocks
+    assert page.evaluate(NO_SIDEWAYS) and page.errors == []
+    ctx.close()
+
+
+def test_AUD_002_the_whole_application_says_thirteen_charts_as_d1_and_twelve_divisional(live_server, browser):
+    web = (Path(__file__).resolve().parents[1] / "jyotisha" / "web" / "app.js").read_text(encoding="utf-8")
+    assert not re.search(r"13 divisional|thirteen divisional|D1 and 13", web, re.I)
+    assert "All 13 charts, D1 and 12 divisional charts" in web and "12 divisional charts" in web
+
+
+@pytest.mark.parametrize("size", ["desktop", "w390"])
+def test_AUD_003_raja_dhana_and_viparita_yogas_show_their_combination_first_without_changing_any_label(live_server, browser, size):
+    ctx, page = _page(browser, size)
+    _open(page, live_server)
+    for key in page.locator("#main-nav [data-tab]").evaluate_all("es => es.map(e => e.dataset.tab)"):
+        _tab(page, key)
+        if page.locator("#yoga-card").count():
+            break
+    card = page.locator("#yoga-card")
+    shown = card.locator("details.yoga").evaluate_all("es => es.map(e => [e.dataset.yoga, e.dataset.tier, e.querySelector('summary .pill').textContent])")
+    assert {"YOGA_RAJA", "YOGA_DHANA", "YOGA_VIPARITA_RAJA"} <= {s[0] for s in shown}                    # the sample chart has all three
+    words = {"well supported": "Well supported", "qualified": "Established, with qualifications", "weakened": "Established, but weakened"}
+    assert all(words[t] == label for _, t, label in shown)                                               # every label is the engine's own
+    for rid, lead in (("YOGA_RAJA", "Finding Raja Yoga does not by itself point to a major outcome."), ("YOGA_DHANA", "Finding Dhana Yoga does not by itself point to wealth.")):
+        d = card.locator(f'details[data-yoga="{rid}"]')
+        if d.get_attribute("open") is None:
+            d.locator("summary").first.click()
+        combo = d.locator(".yoga-combination")
+        assert d.locator(":scope > *").nth(1).get_attribute("class").endswith("yoga-combination")       # straight after the name and label
+        text = combo.inner_text()
+        assert re.search(r"\w+ \(which looks after [^)]+\) and (the )?\w+ \(which looks after [^)]+\) are linked by (conjunction|an exchange of signs|mutual aspect)\.", text) \
+            or "alone governs both a house of action and a house of fortune" in text, text
+        assert not re.search(r"\d+(st|nd|rd|th) house|lord of \d", text)                               # plain words here. House numbers stay in the reasoning
+        assert "lord of" in d.text_content()                                                           # where the same pairs are listed with their houses
+        assert lead in text and "depends on the planets that form it and their condition" in text
+        n = int(combo.get_attribute("data-combinations"))
+        assert n >= 1 and (combo.locator("li").count() == n if n > 1 else combo.locator("li").count() == 0)
+        assert d.locator(".yoga-strengthens, .yoga-limits, .yoga-in_life").count() >= 1                  # the strength assessment is still there
+    v = card.locator('details[data-yoga="YOGA_VIPARITA_RAJA"]')
+    if v.get_attribute("open") is None:
+        v.locator("summary").first.click()
+    vt = v.locator(".yoga-combination").inner_text()
+    assert "That placement is the yoga. It is not a separate weakness." in vt and re.search(r"in the (Harsha|Sarala|Vimala)( and (Harsha|Sarala|Vimala))* form\.", vt)
+    assert "governs one of the three difficult areas of the chart and sits in one of those same areas" in vt or "each govern one of the three difficult areas" in vt
+    assert v.locator(".yoga-defining").count() == 1 and "a demanding position" in v.locator(".yoga-defining").inner_text()
+    assert "a demanding position" not in (v.locator(".yoga-limits").inner_text() if v.locator(".yoga-limits").count() else "")       # said once, in its own place
+    assert v.locator("summary .pill").inner_text() == "Established, but weakened"                        # the tier is the engine's. It was not upgraded here
+    skipped = card.locator("#yogas-skipped")
+    assert skipped.count() == 1 and "Neecha Bhanga" in skipped.text_content()                           # still disclosed as not evaluated
+    assert page.evaluate(NO_SIDEWAYS) and page.errors == []
+    ctx.close()
+
+
+def test_AUD_004_birth_time_answer_and_dasha_note_are_factual_and_the_form_is_unchanged(live_server, browser):
+    ctx, page = _page(browser)
+    page.goto(live_server)
+    _faq_open(page, "time")
+    paras = [t.strip() for t in page.locator("#faq-time .faq-answer p").all_inner_texts()]
+    assert paras[0] == "Birth time influences your Ascendant, house positions and divisional charts. Even a small difference can affect some chart interpretations."
+    assert len(paras) == 2 and "recorded to the nearest minute" in paras[1] and "second" not in " ".join(paras)
+    _open(page, live_server)
+    _tab(page, "dasha")
+    note = page.locator("#dasha-time-note").inner_text()
+    assert "1.3 to 5.9 days" in note and "close guides" in note and not re.search(r"error|defect|wrong|inaccurate", note)
+    assert page.errors == []
+    ctx.close()
+    ctx, page = _form(browser, live_server)
+    t = page.locator("#btime")
+    assert t.get_attribute("type") == "time" and t.get_attribute("step") == "60" and page.locator("input[name*=second], #bseconds").count() == 0
+    assert page.locator("form input:not([type=hidden]):not([type=checkbox]):not([type=radio])").count() == 3      # date, time and place, as before
+    ctx.close()

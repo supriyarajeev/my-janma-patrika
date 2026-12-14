@@ -559,7 +559,8 @@
       ["Getting started", [
         item("what", "What is My Janma Patrika?", "My Janma Patrika is a personalized Vedic astrology platform that interprets your birth chart and explores what it may reveal about different areas of your life."),
         item("need", "What information do I need to create my birth chart?", "You need your date of birth, place of birth and time of birth. Accurate birth time helps determine your Ascendant, houses and divisional charts. If you are unsure of your birth time, you can indicate that when entering your details."),
-        item("time", "Why is my exact birth time important?", "Birth time influences your Ascendant, house positions and divisional charts. Even a small difference can affect some chart interpretations.")]],
+        item("time", "Why is my exact birth time important?", ["Birth time influences your Ascendant, house positions and divisional charts. Even a small difference can affect some chart interpretations.",
+          "The accuracy of the chart depends in part on the accuracy of the recorded birth time. A time recorded to the nearest minute is what the chart is built on, and it may not capture smaller differences in planetary and divisional chart positions."])]],
       ["Birth details and website", [
         item("slow", "Why is the website sometimes slow to load?", "The website may take a little longer to load after a period of inactivity because the hosting service needs to restart. Your first visit or chart request may take longer than usual. Please allow it a little time to load and try again if it does not respond."),
         item("city", "Why is the birth city dropdown taking time to appear?", "The first location search may take a little longer while the location service starts up. Please wait for the suggestions to appear and select your birth city from the list. This ensures your chart uses the correct coordinates and historical time zone. Do not proceed with an unselected, manually typed city.")]],
@@ -1016,6 +1017,56 @@
   /* Every yoga is read for this chart. What it traditionally means, what it means here, how it may show, what helps or limits it, and when.
      The rule and its conditions sit one level down, for the reader who wants them. All of it comes from the one interpretation of the chart. */
   var YOGA_PARTS = [["What it means for you", "in_life"], ["What strengthens it", "strengthens"], ["What limits it", "limits"], ["When it may become relevant", "timing"]];
+  /* Presentation only. The combination behind a yoga is brought out of the reasoning and shown first, from the same data the reasoning uses.
+     Nothing here detects a yoga, grades it or changes its label. */
+  var DEFINING = /a demanding position/;
+  var COMMON_YOGA = {
+    YOGA_RAJA: "Finding Raja Yoga does not by itself point to a major outcome. Under the rule used here most charts contain some form of it. What it contributes depends on the planets that form it and their condition, set out below.",
+    YOGA_DHANA: "Finding Dhana Yoga does not by itself point to wealth. Under the rule used here many charts contain some form of it. What it contributes depends on the planets that form it and their condition, set out below."
+  };
+  function yogaCombination(e, part) {
+    var r = e.reasoning || {}, facts = String(r.facts || "").split(" Weakening factors.")[0];
+    if (e.rule_id === "YOGA_RAJA" || e.rule_id === "YOGA_DHANA") {
+      // Said in the reading's own plain words. House numbers stay in the reasoning below, where the same pairs are listed with them.
+      var looks = {};
+      (e.in_chart || []).forEach(function (t) {
+        var m = /^(?:The )?(\w+) looks after (.+?) in your chart/.exec(t);
+        if (m) looks[m[1]] = m[2];
+      });
+      function who(name) { return (name === "Sun" || name === "Moon" ? "the " : "") + name + (looks[name] ? " (which looks after " + looks[name] + ")" : ""); }
+      function cap(t) { return t.charAt(0).toUpperCase() + t.slice(1); }
+      var combos = facts.split(/\.\s+/).map(function (t) { return t.replace(/\.$/, "").trim(); }).filter(Boolean).map(function (t) {
+        var pair = /^(\w+) \(lord of [\d, ]+\) and (\w+) \(lord of [\d, ]+\) are linked by (.+)$/.exec(t);
+        if (pair) return cap(who(pair[1]) + " and " + who(pair[2]) + " are linked by " + (pair[3] === "exchange of signs" ? "an exchange of signs" : pair[3]) + ".");
+        var alone = /^(\w+) alone rules a kendra and a trikona/.exec(t);
+        if (alone) return cap(who(alone[1]) + " alone governs both a house of action and a house of fortune, which forms this yoga without a second planet.");
+        return t.replace(/\s*\(lord of [\d, ]+\)/g, "") + ".";
+      });
+      if (!combos.length) return null;
+      return el("div", { class: "yoga-part yoga-combination", "data-combinations": String(combos.length) },
+        el("h4", { text: combos.length > 1 ? "The combinations in your chart" : "The combination in your chart" }),
+        combos.length === 1 ? el("p", { text: combos[0] }) : list(combos),
+        el("p", { class: "small muted yoga-caution", text: COMMON_YOGA[e.rule_id] }));
+    }
+    if (e.rule_id === "YOGA_VIPARITA_RAJA") {
+      var defining = (e.limits || []).filter(function (t) { return DEFINING.test(t); });
+      return el("div", { class: "yoga-part yoga-combination" },
+        el("h4", { text: "The combination in your chart" }),
+        el("p", { text: (function () {
+          var forms = [];
+          (e.in_chart || []).join(" ").replace(/Harsha|Sarala|Vimala/g, function (f) { if (forms.indexOf(f) < 0) forms.push(f); return f; });
+          var ps = (e.planets || []).map(function (n) { return (n === "Sun" || n === "Moon" ? "the " : "") + n; }), many = ps.length > 1;
+          var names = many ? ps.slice(0, -1).join(", ") + " and " + ps[ps.length - 1] : (ps[0] || "A planet");
+          return names.charAt(0).toUpperCase() + names.slice(1) + (many ? " each govern" : " governs") + " one of the three difficult areas of the chart and " + (many ? "sit" : "sits")
+            + " in one of those same areas. One difficulty contained by another is what forms this yoga" + (forms.length ? ", here in the " + forms.join(" and ") + " form." : ".");
+        })() }),
+        el("p", { class: "small muted yoga-caution", text: "This yoga is formed by the lord of the 6th, 8th or 12th house sitting in one of those same houses. That placement is the yoga. It is not a separate weakness."
+          + (e.tier === "weakened" ? " The label above is graded by a general rule that counts such a house as a demanding position, so here it partly restates the combination. Judge the yoga by the planet's own condition, given below." : "") }),
+        defining.length ? el("div", { class: "yoga-defining" }, el("h4", { text: "Part of the combination itself" }), defining.length === 1 ? el("p", { text: defining[0] }) : list(defining)) : null);
+    }
+    return null;
+  }
+
   function yogaCard() {
     var y = (state.bundle && state.bundle.interpretation && state.bundle.interpretation.yogas) || { established: [], partial: [], not_evaluated: [], not_established: [], synthesis: [] };
     function part(title, items, cls) {
@@ -1029,7 +1080,12 @@
         var r = e.reasoning;
         return el("details", { class: "gloss yoga", "data-yoga": e.rule_id, "data-tier": e.tier, open: i === 0 },
           el("summary", null, el("strong", { text: e.name }), el("span", { class: "pill " + (e.tier === "well supported" ? "good" : e.tier === "qualified" ? "mid" : "low"), text: e.status })),
-          YOGA_PARTS.map(function (p) { return part(p[0], e[p[1]], "yoga-" + p[1]); }),
+          yogaCombination(e, part),
+          YOGA_PARTS.map(function (p) {
+            var items = e[p[1]];
+            if (e.rule_id === "YOGA_VIPARITA_RAJA" && p[1] === "limits") items = (items || []).filter(function (t) { return !DEFINING.test(t); });
+            return part(p[0], items, "yoga-" + p[1]);
+          }),
           el("div", { class: "yoga-part yoga-conclusion" }, el("h4", { text: "In your chart, overall" }), el("p", { class: "takeaway", text: e.conclusion })),
           disclose("Explore the astrological reasoning", false, [
             el("p", { class: "small", text: "Traditional meaning. " + e.traditional }),
@@ -1556,7 +1612,8 @@
             el("dt", { text: "Birth star" }), el("dd", { text: d.birth_nakshatra }),
             el("dt", { text: "First Mahadasha" }), el("dd", { text: d.starting_lord }),
             el("dt", { text: "Balance at birth" }), el("dd", { text: bal[0] + " years, " + bal[1] + " months, " + bal[2] + " days" })),
-          el("p", { class: "small muted", style: "margin-top:.75rem", text: "The first period belongs to the lord of the Moon's Nakshatra. The balance is the share of that Nakshatra the Moon had yet to cross." })),
+          el("p", { class: "small muted", style: "margin-top:.75rem", text: "The first period belongs to the lord of the Moon's Nakshatra. The balance is the share of that Nakshatra the Moon had yet to cross." }),
+          el("p", { class: "small muted", id: "dasha-time-note", text: "These dates depend closely on the recorded birth time. One minute of birth time moves every later date by about 1.3 to 5.9 days. Read them as close guides, not exact days." })),
         el("div", { class: "card" }, el("h3", { text: "Transits today" }),
           el("dl", { class: "kv" }, ["Saturn", "Jupiter", "Rahu", "Ketu"].map(function (n) {
             var x = t.positions[n];
@@ -1691,7 +1748,7 @@
       holds: ["Rashi, Nakshatra, Pada and Lagna, explained simply", "D1 and D9 charts and planetary positions", "Your current planetary periods, read from your chart", "Upcoming periods and the complete Mahadasha reference"] },
     { kind: "comprehensive", title: "Comprehensive Janma Patrika", sub: "Full report", file: "Janma-Patrika-Comprehensive.pdf", pages: "About 28 pages",
       desc: "Detailed chart analysis and interpretations across 16 areas of life.",
-      holds: ["All 13 divisional charts", "All 16 life areas with practical examples", "Yoga analysis, condition by condition", "Dasha periods, method, limits and a glossary"] }
+      holds: ["All 13 charts, D1 and 12 divisional charts", "All 16 life areas with practical examples", "Yoga analysis, condition by condition", "Dasha periods, method, limits and a glossary"] }
   ];
   function paperSize() {
     if (state.paper) return state.paper;
@@ -2115,21 +2172,41 @@
         convRow("Time", "Local clock time, converted by the time zone rules in force on the birth date"),
         convRow("Supported years", "1201 to 2399")),
         "Rashi, Nakshatra, Pada and divisional chart boundaries are computed with exact fractions, so a planet on a boundary is never misplaced by rounding. A chart close to a boundary carries a notice."]),
+      el("div", { id: "method-birth-time" }, sec("Birth time", [
+        "Birth charts are calculated using the birth date, recorded time and location provided. The accuracy of the chart depends in part on the accuracy of the recorded birth time. Birth times recorded only to the nearest minute may not capture smaller differences in planetary and divisional chart positions.",
+        "A time entered as hours and minutes is read as the start of that minute.",
+        "Dasha dates are the part most sensitive to the recorded time. The whole of a first Mahadasha is measured from where the Moon stands within one Nakshatra, which the Moon crosses in about a day. One minute of birth time therefore moves every later Dasha date by about 1.3 to 5.9 days, depending on the starting Mahadasha lord and the Moon's speed that day. This is how Vimshottari Dasha works in any software. Read the dates as close guides to when a period begins, not as exact days."])),
       sec("Jyotisha framework", [el("ul", { class: "convention-list" },
         convRow("Framework", "Parashari"),
         convRow("Houses", "Whole sign from the Lagna"),
         convRow("Lunar mansions", "27 Nakshatras, 4 Padas each"),
         convRow("Timing", "Vimshottari Dasha, year of 365.25 days"),
         convRow("Aspects", "Whole sign. 7th for all, Mars 4 and 8, Jupiter 5 and 9, Saturn 3 and 10"),
-        convRow("Divisional charts", "D1, D2, D3, D4, D7, D9, D10, D12, D16, D20, D24, D30, D60")),
+        convRow("Charts", "13 in total. D1 and 12 divisional charts, D2, D3, D4, D7, D9, D10, D12, D16, D20, D24, D30 and D60")),
         "Jaimini, Krishnamurti Paddhati and Western techniques are not mixed into the readings."]),
       sec("The chart layout", ["The Rāśi chart is drawn in the fixed sign layout, known as the South Indian format, where each sign keeps its box and the planets move. Other regions draw the same chart with the houses fixed, or as a circle. These are drawing conventions. The positions and the calculations are identical in every layout, and none is more accurate than another."]),
-      sec("How the calculations are checked", ["Planetary positions are compared with an independent astronomical library and with published equinox and lunation times. Charts, divisional charts and Dasha dates are compared with an established Jyotisha library across many random births. One fixed chart is validated number by number, and every boundary of sign, Nakshatra and Pada is tested just before, exactly at and just after.",
-        "These checks cover astronomy and arithmetic. They say nothing about whether an interpretation is true."]),
+      el("div", { id: "method-checks" }, sec("How the calculations are checked", [
+        "The calculations use established astronomical and astrological conventions, all listed on this page.",
+        "Internal testing is extensive. Every boundary of sign, Nakshatra, Pada and division is tested just before, exactly at and just after. Births minutes apart, and one second apart, are compared to confirm that a placement changes only when its own boundary is crossed. Every Dasha date is recalculated by separate code.",
+        "Some external comparisons are complete. Planetary positions are compared with NASA JPL Horizons on a small sample and with published equinox and lunation times. Charts, divisional charts and Dasha dates are compared with an independent Jyotisha library across many births.",
+        el("p", { class: "small", id: "method-outstanding" }, el("strong", { text: "Still outstanding. " }),
+          el("span", { text: "A comparison with Jagannatha Hora has not yet been made. The yoga and interpretation rules have not been systematically verified against named editions of the classical texts. A practising astrologer has not yet independently reviewed the readings." })),
+        "These checks cover astronomy and arithmetic. They say nothing about whether an interpretation is true."])),
       sec("How the readings are produced", ["Every reading is produced by fixed rules applied to the calculated chart. The same chart always gives the same reading. No language model writes or alters any of it.",
         "Each area of life is judged from its houses, their lords, the planets placed in and aspecting those houses, the natural significators, the related divisional chart and the Dasha periods of the planets involved. A yoga is named only when every condition in its definition is met, and the placements that meet it are shown.",
-        "The rules are the commonly taught Parashari principles. They have not yet been checked verse by verse against the classical texts by a reviewer, and the readings have not been reviewed by a practicing astrologer. For that reason no verse is quoted and no classical authority is claimed.",
+        "The rules are the commonly taught Parashari principles. Because they have not yet been verified against the texts or reviewed by an astrologer, no verse is quoted and no classical authority is claimed.",
+        "A yoga being present does not by itself point to a major outcome. Some combinations, Raja Yoga and Dhana Yoga among them, appear in some form in most charts under the rules used here. What a yoga contributes depends on the planets that form it and their condition, which each yoga reading sets out.",
         "The main factors of each area are weighed by how they interact. They are not counted, and cancellation rules such as Neecha Bhanga are not applied."]),
+      el("div", { id: "method-divisional" }, sec("How divisional charts are used", [
+        "The interpretation is primarily based on the D1 birth chart, including the Lagna, houses, planetary placements, house lords and applicable yoga combinations. Divisional charts provide an additional check through planetary sign dignity in the relevant division. The current interpretation engine does not perform a complete independent reading of each divisional chart using its own Lagna, houses and house lords.",
+        "In plain terms, a divisional chart is a finer cut of the same sky, each one traditionally linked with one part of life. The readings ask one question of it. Is the planet that governs this area strong or weak by sign in that chart too?",
+        el("ul", { class: "small", id: "method-divisional-scope" },
+          el("li", { text: "Used as a secondary factor. A planet's sign dignity in the divisional chart linked with the area, for example the Dasamsa (D10) for career." }),
+          el("li", { text: "Used in selected assessments. Navamsa (D9) dignity and Vargottama, where a planet holds the same sign in D1 and D9." }),
+          el("li", { text: "Not currently used. Divisional Lagnas, divisional houses, divisional house lords and aspects within a divisional chart." }),
+          el("li", { text: "Calculated and displayed, not independently interpreted. The Pratyantardasha, the third level of the Dasha." })),
+        "The distinction matters because of birth time. The Lagna of the Navamsa or Dasamsa moves to a new sign roughly every 10 to 24 minutes, and the Lagna of the D60 roughly every 2 to 4 minutes. A reading built on them would change with an error in the recorded time too small to notice. A planet's sign in these charts changes far more slowly, over hours or days for most planets, so it is a dependable check for a chart cast from a time known to the minute.",
+        "All 13 charts are calculated in full and shown, so they can be studied directly or taken to an astrologer."])),
       sourcesSection(),
       sec("What a reading is", ["Jyotisha is a traditional interpretive practice and is not scientifically established prediction. A reading describes tendencies and periods of emphasis. It never guarantees an event, and it is not medical, financial or legal advice.",
         "Questions about death, length of life, remedies, gemstones, lucky numbers and chart matching are declined."]),

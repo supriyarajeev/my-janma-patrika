@@ -8,7 +8,7 @@ Version 0.11.0. Interpretation version 6. PDF template 7. Covers the two briefs 
 
 | Item | Finding |
 |---|---|
-| Calculations | Deterministic. Positions, houses, dignity, aspects, 13 divisional charts, Vimshottari periods. No change needed |
+| Calculations | Deterministic. Positions, houses, dignity, aspects, 13 charts (D1 and 12 divisional), Vimshottari periods. No change needed |
 | House lordship | Checked independently for all 12 rising signs on 300 random charts, 3,600 houses, 0 mismatches |
 | One engine | `interpret.build()` already fed the Overview, Life Areas, yogas, Ask Jyotisha and both PDFs |
 | Label of each life area | Weighed, not counted, since 0.9.0 |

@@ -53,7 +53,7 @@ jyotisha/
 | GET | `/v1/conventions` | Default conventions and allowed options |
 | GET | `/v1/locations/search?q=&country=` | Candidate places. Always needs user confirmation |
 | POST | `/v1/birth-identity` | Calculation record only |
-| POST | `/v1/chart` | Record, chart facts, 13 divisional charts, Dasha tree, running period, fired rules, transits |
+| POST | `/v1/chart` | Record, chart facts, 13 charts (D1 and 12 divisional), Dasha tree, running period, fired rules, transits |
 | POST | `/v1/ask` | Answer to a question, built from the chart. Takes `question`, `depth`, `context_topic` |
 | POST | `/v1/learn` | 11 lessons built from the chart |
 | GET | `/v1/topics` | Life areas and depth options |

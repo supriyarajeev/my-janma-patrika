@@ -17,7 +17,7 @@ Branch `refinement`, built on `main` at `b14d120`. Date 9 December 2026. No calc
 | 9 | Sixteen life areas. Houses and lords, placements, supports, strains, divisional evidence, timing, synthesis, limits | Done | AREA 001, AREA 002, E2E 008 |
 | 10 | Ask Jyotisha answers on houses, planets, Navamsa, Dasha, disagreement and the rule applied, with follow up context | Done | ASK 001 to ASK 003, E2E 009 |
 | 11 | One page landscape Kundali PDF on US Letter and A4, in royal blue and white | Done | KUN 001 to KUN 003, E2E 013 |
-| 12 | Full report with all 13 divisional charts, each with purpose, relation to D1 and birth time limit. Table of contents, page numbers, birth details in the header | Done | PDF 002, PDF 004, VAR 001, VAR 002 |
+| 12 | Full report with all 13 charts (D1 and 12 divisional), each with purpose, relation to D1 and birth time limit. Table of contents, page numbers, birth details in the header | Done | PDF 002, PDF 004, VAR 001, VAR 002 |
 | 13 | Two page report and single chart downloads | Done | PDF 001, PDF 003, PDF 004, E2E 014 |
 | 14 | Phone first. 320, 360, 375, 390, 414 and 430 pixels, phone landscape, tablet, desktop | Done | MOB 001 at nine viewports |
 | 15 | Privacy statements true | Unchanged and still tested | `test_privacy.py` |
@@ -27,7 +27,7 @@ Branch `refinement`, built on `main` at `b14d120`. Date 9 December 2026. No calc
 | Download | Pages | Content |
 |---|---|---|
 | Kundali, the primary download | 1, landscape | D1 chart with degrees, legend, current Mahadasha and Antardasha with time remaining, Moon details, Lagna details, positions table, nine Mahadashas, nine Antardashas, conventions, date prepared |
-| Full report | 15 for the reference birth | Contents, birth identity, D1 and D9, positions, Dasha, all 13 divisional charts, sixteen life areas, method and limits |
+| Full report | 15 for the reference birth | Contents, birth identity, D1 and D9, positions, Dasha, all 13 charts (D1 and 12 divisional), sixteen life areas, method and limits |
 | Rāśi and Navamsa | 2 | Birth identity, D1 and D9, positions, Dasha summary |
 | One chart | 1 | The chosen divisional chart, its purpose, placements beside D1, calculation rule and birth time limit |
 

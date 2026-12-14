@@ -25,7 +25,7 @@ The Comprehensive report is longer because each area now carries a written synth
 | No page nearly empty | `PDF 002` | Pass |
 | Label, takeaway and opening sentence match the website for all 15 areas, on three charts | `LIFE 004` | Pass |
 | None of the distant phrasings appears in either report | `LIFE 004`, `REP 001` | Pass |
-| All 13 divisional charts, positions and Dasha tables unchanged | `PDF 002`, `KUN`, `ESS`, `VAR` groups | Pass |
+| All 13 charts (D1 and 12 divisional), positions and Dasha tables unchanged | `PDF 002`, `KUN`, `ESS`, `VAR` groups | Pass |
 
 ## 3. Read by eye
 
