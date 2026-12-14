@@ -110,3 +110,29 @@ Each proposal uses only factors the engine already computes. Each would still ch
 | 2 | The PDFs carry their own caveat paragraph and the old yoga presentation | PDF content is out of scope |
 | 3 | The Viparita Raja Yoga tier, the Dasha balance display and the closing lines above | Interpretation or engine output. Proposals already recorded |
 | 4 | The home page line "Sixteen areas of life ... explored through the houses, planetary lords, Yogas, divisional charts and Dasha timing" | Approved copy. It is accurate in the sense the methodology now defines |
+
+## 7. Final refinements, version 0.13.2
+
+| No. | Refinement | Result |
+|---|---|---|
+| 1 | Lagna rate qualified | "about one degree every four minutes on average. This is approximate. The rate varies with latitude and with the sign that is rising" |
+| 2 | Dasha range qualified | "Across the cases examined, one minute of birth time moved every later Dasha date by about 1.3 to 5.9 days. The amount varies with the starting Mahadasha lord and the Moon's speed that day." |
+| 3 | Divisional section consolidated | Six paragraphs and five list lines became four paragraphs and four list lines. "Primarily based on the D1" is said once, in the approved paragraph |
+| 4 | Verification disclosure repositioned | The main text carries one neutral paragraph. The exact figure, 0 of 22, and the statement that no practising astrologer has independently reviewed the readings are in the detailed validation register, under a new group "Interpretation review" |
+| 5 | Opening | The supplied value sentence added as the second paragraph |
+| 6 | Validation wording | Internal testing is labelled as the project's own checks and not independent validation. The JPL sample is stated as 21 positions. PyJHora is said to share the Swiss Ephemeris for raw astronomical positions |
+
+### Statements corrected because the code did not support them
+
+| Statement in 0.13.1 | Finding | Now reads |
+|---|---|---|
+| "More than 1,300 automated tests run on every change." | 1,340 tests exist. No automatic pipeline runs them. They are run by hand before each release | "More than 1,300 automated tests are run before each release." |
+| "Calculated and displayed. The Pratyantardasha ... The readings interpret the Mahadasha and Antardasha." | `consult.area_main` also names the running Pratyantardasha lord in the timing evidence of each area and notes when it is connected to the area. It does not affect the current influence label (`consult.current_influence`) and has no reading in `personal.periods` | "...its lord is named in the timing evidence of each area. It has no reading of its own." |
+
+### A wording that was not adopted as asked
+
+The brief asked the main text to say that verification is ongoing. No edition has been selected and no rule has been verified, so "ongoing" would overstate the position. The text says verification "is not yet complete" and that practitioner review has "not yet" taken place. Change it to "ongoing" once the work has started.
+
+### One unresolved matter in the test run
+
+Twice during this session the full suite stalled at about 64% after one failing test, and passed in full when run again with no code change. Once before, on 13 December, it stalled in the same way. The cause has not been found. The final run passed, 1,339 passed and 1 skipped.

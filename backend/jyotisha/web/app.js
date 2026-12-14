@@ -2144,7 +2144,7 @@
   /* The source register comes from the engine. It fills two quiet, expandable lists on the methodology page.
      The page's own statements are written out in full and do not wait for it. */
   var STATUS_WORDS = { used: "", planned: "Pending. " };
-  function fillRegister(detail, texts, claim) {
+  function fillRegister(detail, texts) {
     api("/v1/sources", undefined, true).then(function (s) {
       function group(title, rows) { return el("div", { class: "source-group" }, el("h4", { text: title }), el("ul", { class: "convention-list" }, rows)); }
       detail.textContent = "";
@@ -2154,7 +2154,9 @@
       detail.appendChild(group("Historical context", s.context.map(function (c) { return convRow(c.author, c.title + ". " + c.detail + "."); })));
       texts.textContent = "";
       texts.appendChild(el("ul", { class: "convention-list" }, s.classical.map(function (c) { return convRow(c.work, c.status === "planned" ? "Planned reference. Edition to be selected" : c.status_words); })));
-      claim.textContent = "So far " + s.rules_verified + " of the " + s.rules_total + " interpretive rules have been verified to a named edition, chapter and verse.";
+      detail.appendChild(group("Interpretation review", [
+        convRow("Classical text verification", "Systematic verification against named editions of the classical texts has not been completed. " + s.rules_verified + " of " + s.rules_total + " interpretive rules have been verified to a named edition, chapter and verse."),
+        convRow("Practitioner review", "No practising astrologer has independently reviewed the readings.")]));
     }).catch(function () {
       detail.textContent = ""; detail.appendChild(el("p", { class: "small muted", text: "The source register could not be loaded just now." }));
       texts.textContent = ""; texts.appendChild(el("p", { class: "small muted", text: "The list of references could not be loaded just now." }));
@@ -2166,11 +2168,11 @@
   function viewMethod() {
     var detail = el("div", { id: "sources-method" }, el("p", { class: "muted small", text: "Loading the source register" }));
     var texts = el("div", { id: "sources-texts" }, el("p", { class: "muted small", text: "Loading the list of references" }));
-    var claim = el("span", { id: "sources-count" });
-    fillRegister(detail, texts, claim);
+    fillRegister(detail, texts);
     return el("div", { class: "narrow stack", id: "methodology" },
       el("div", { id: "method-overview" }, el("div", { class: "eyebrow", text: "Methodology" }), el("h2", { text: "How My Janma Patrika works" }),
         el("p", { text: "My Janma Patrika calculates a Vedic birth chart with the Swiss Ephemeris in the sidereal zodiac, using the Lahiri (Chitrapaksha) ayanamsha by default. It follows the Parashari framework, with whole sign houses and Vimshottari Dasha, and calculates 13 charts, D1 and 12 divisional charts." }),
+        el("p", { id: "method-value", text: "My Janma Patrika brings together planetary placements, Nakshatra, Dasha periods, divisional charts and structured interpretations across major areas of life in one detailed birth-chart report." }),
         el("p", { class: "muted", text: "The methodology is documented here in full, so that every calculation and convention can be examined independently and any chart can be reproduced and compared." })),
 
       msec("method-astronomy", "Astronomical calculations", [el("ul", { class: "convention-list" },
@@ -2187,9 +2189,9 @@
       msec("method-birth-time", "Birth-time accuracy", [
         "Birth charts are calculated using the birth date, recorded time and location provided. The accuracy of the chart depends in part on the accuracy of the recorded birth time. Birth times recorded only to the nearest minute may not capture smaller differences in planetary and divisional chart positions.",
         "This holds for every birth chart, in any software. The planets themselves barely move in a minute. Three things move faster.",
-        bullets(["The Lagna advances about one degree every four minutes.",
-          "The Lagna of a divisional chart moves faster still. In the Navamsa or Dasamsa it reaches a new sign roughly every 10 to 24 minutes, and in the D60 roughly every 2 to 4 minutes.",
-          "Dasha dates. A whole Mahadasha is measured from where the Moon stands within one Nakshatra, which it crosses in about a day. One minute of birth time moves every later Dasha date by about 1.3 to 5.9 days, depending on the starting Mahadasha lord and the Moon's speed that day."], "method-time-list"),
+        bullets(["The Lagna advances about one degree every four minutes on average. This is approximate. The rate varies with latitude and with the sign that is rising, and at high latitudes it can be several times faster for some signs.",
+          "The Lagna of a divisional chart moves faster still. In the cases tested, it reached a new sign roughly every 10 to 24 minutes in the Navamsa or Dasamsa, and roughly every 2 to 4 minutes in the D60.",
+          "Dasha dates. A whole Mahadasha is measured from where the Moon stands within one Nakshatra, which it crosses in about a day. Across the cases examined, one minute of birth time moved every later Dasha date by about 1.3 to 5.9 days. The amount varies with the starting Mahadasha lord and the Moon's speed that day."], "method-time-list"),
         "A time entered as hours and minutes is read as the start of that minute. Read Dasha dates as close guides to when a period begins."]),
 
       msec("method-framework", "Jyotisha framework", [el("ul", { class: "convention-list" },
@@ -2217,38 +2219,37 @@
       msec("method-divisional", "Divisional chart methodology", [
         "All 13 charts are calculated in full and displayed with the method used for each, so they can be studied directly or taken to an astrologer.",
         "The interpretation is primarily based on the D1 birth chart, including the Lagna, houses, planetary placements, house lords and applicable yoga combinations. Divisional charts provide an additional check through planetary sign dignity in the relevant division. The current interpretation engine does not perform a complete independent reading of each divisional chart using its own Lagna, houses and house lords.",
-        "In plain terms, a divisional chart is a finer cut of the same sky, each one traditionally linked with one part of life. The readings ask one question of it. Is the planet that governs this area strong or weak by sign in that chart too?",
+        "A divisional chart is a finer cut of the same sky, each one traditionally linked with one part of life. The readings draw on them as follows.",
         el("ul", { class: "small method-list", id: "method-divisional-scope" },
-          el("li", { text: "Primary. The D1 chart." }),
-          el("li", { text: "Secondary factor. A planet's sign dignity in the divisional chart linked with the area, for example the Dasamsa (D10) for career." }),
-          el("li", { text: "Selected assessments. Navamsa (D9) dignity and Vargottama, where a planet holds the same sign in D1 and D9." }),
+          el("li", { text: "Sign dignity in the linked chart. For each area, whether the planet that governs it is strong or weak by sign in the divisional chart linked with that area, for example the Dasamsa (D10) for career." }),
+          el("li", { text: "Navamsa and Vargottama. Navamsa (D9) dignity, and Vargottama, where a planet holds the same sign in D1 and D9, in selected assessments." }),
           el("li", { text: "Outside the current readings. Divisional Lagnas, divisional houses, divisional house lords and aspects within a divisional chart." }),
-          el("li", { text: "Calculated and displayed. The Pratyantardasha, the third level of the Dasha. The readings interpret the Mahadasha and Antardasha." })),
-        "This is a deliberate choice. A planet's sign in a divisional chart changes slowly, over hours or days for most planets, so it is a dependable check for a chart cast from a time known to the minute. A divisional Lagna changes within minutes, as the section on birth-time accuracy shows."]),
+          el("li", { text: "Dasha levels. The readings interpret the Mahadasha and Antardasha. The Pratyantardasha, the third level, is calculated and displayed, and its lord is named in the timing evidence of each area. It has no reading of its own." })),
+        "This is a deliberate choice. A planet's sign in a divisional chart changes slowly, over hours or days for most planets, so it suits a chart cast from a time known to the minute. A divisional Lagna changes within minutes."]),
 
       msec("method-checks", "Calculation validation", [
         el("h4", { text: "1. Internal testing" }),
+        el("p", { class: "small", id: "method-internal-note", text: "These are the project's own checks. They confirm that the software is consistent and behaves as documented. They are not independent validation." }),
         bullets(["Every boundary of sign, Nakshatra, Pada and division is tested just before, exactly at and just after.",
           "Births minutes apart, and one second apart, are compared to confirm that a placement changes only when its own boundary is crossed.",
           "Every Dasha date is recalculated by separate code.",
           "Historical time zone rules are tested, including wartime clocks, double summer time and the repeated and missing hours at a clock change.",
-          "More than 1,300 automated tests run on every change."]),
+          "More than 1,300 automated tests are run before each release."]),
         el("h4", { text: "2. External astronomical comparisons" }),
-        bullets(["NASA JPL Horizons. The Sun, Moon and five planets at three instants, a small sample, with a largest difference of 0.09 arcsecond.",
+        bullets(["NASA JPL Horizons. A small sample. The Sun, Moon and five planets at three instants, 21 positions in all, with a largest difference of 0.09 arcsecond.",
           "Meeus, Astronomical Algorithms. One complete chart, checked on every test run.",
           "Published equinox and lunation times."]),
         el("h4", { text: "3. Independent Jyotisha software" }),
-        bullets(["PyJHora. Signs, Nakshatras, divisional charts and Dasha dates across many random births. It uses the same ephemeris for raw positions, so this comparison tests the chart logic."]),
+        bullets(["PyJHora. Signs, Nakshatras, divisional charts and Dasha dates across many random births. PyJHora shares the Swiss Ephemeris for raw astronomical positions, so this comparison tests the chart logic and not the astronomy."]),
         el("h4", { text: "4. Comparisons pending" }),
         el("ul", { class: "small method-list", id: "method-outstanding" },
           el("li", { text: "Jagannatha Hora." }), el("li", { text: "Parashara's Light." })),
         "These checks cover astronomy and arithmetic. Interpretation is a separate matter, covered in the next section.",
-        disclose("Full register of standards and comparisons", false, [detail], "method-register")]),
+        disclose("Detailed validation register", false, [detail], "method-register")]),
 
       msec("method-sources", "Interpretation methodology and sources", [
         "The interpretation rules follow commonly taught Parashari principles. The house lord is judged first, then the planets occupying and aspecting the house, the natural significator, sign dignity and combustion, and the running periods.",
-        el("p", { class: "small", id: "sources-claim" },
-          el("span", { text: "Systematic verification of these rules against named editions of the classical texts has not yet been completed, and a practising astrologer's review of the readings is still to come. For that reason the readings quote no verse and claim no classical authority. " }), claim),
+        el("p", { class: "small", id: "sources-claim", text: "Verification of these rules against named editions of the classical texts is not yet complete, and the readings have not yet had an independent review by a practising astrologer. Until then the readings quote no verse and claim no classical authority. The current status of both is recorded in the detailed validation register above." }),
         "Each life area reading lists the principles it applied, under Traditional principles behind this reading.",
         disclose("Planned classical references", false, [texts], "method-texts")]),
 

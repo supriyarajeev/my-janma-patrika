@@ -1,6 +1,6 @@
 # End to end test report
 
-Generated 14 December 2026, 08.30 UTC from a real run of the complete suite on the branch `main`, version 0.13.1. Every status below is read from the pytest result file by `backend/tools/make_test_report.py`. Nothing is marked passed by hand.
+Generated 14 December 2026, 19.31 UTC from a real run of the complete suite on the branch `main`, version 0.13.2. Every status below is read from the pytest result file by `backend/tools/make_test_report.py`. Nothing is marked passed by hand.
 
 ## 1. Summary
 
@@ -11,7 +11,7 @@ Generated 14 December 2026, 08.30 UTC from a real run of the complete suite on t
 | Failed | 0 |
 | Blocked, automated but skipped | 1 |
 | Blocked, could not be run at all | 9 |
-| Run time | 507 seconds |
+| Run time | 517 seconds |
 
 ## 2. Result by suite
 
